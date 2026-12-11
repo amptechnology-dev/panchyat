@@ -3,8 +3,8 @@
   overflow: hidden;
   padding: 56px 0 70px;
   background:
-    radial-gradient(circle at top left, rgba(11, 107, 88, 0.08), transparent 26%),
-    radial-gradient(circle at top right, rgba(16, 92, 146, 0.08), transparent 24%),
+    radial-gradient(circle at top left, rgba(128, 0, 32, 0.08), transparent 26%),
+    radial-gradient(circle at top right, rgba(128, 0, 32, 0.08), transparent 24%),
     linear-gradient(180deg, #ffffff 0%, #f7fbf9 100%);
 }
 
@@ -13,8 +13,8 @@
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(circle at 18% 12%, rgba(11, 107, 88, 0.06), transparent 22%),
-    radial-gradient(circle at 82% 0%, rgba(16, 92, 146, 0.06), transparent 18%);
+    radial-gradient(circle at 18% 12%, rgba(128, 0, 32, 0.06), transparent 22%),
+    radial-gradient(circle at 82% 0%, rgba(128, 0, 32, 0.06), transparent 18%);
 }
 
 .containerWrap {
@@ -35,7 +35,7 @@
   padding: 8px 12px;
   border-radius: 999px;
   background: #edf8f4;
-  color: #0b6b58;
+  color: #800020;
   font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -44,7 +44,7 @@
 
 .title {
   margin: 14px 0 10px;
-  color: #093529;
+  color: #420d20;
   font-size: clamp(1.9rem, 3vw, 2.75rem);
   font-weight: 900;
   letter-spacing: -0.03em;
@@ -107,13 +107,13 @@
   inset: 0 auto auto 0;
   width: 100%;
   height: 6px;
-  background: linear-gradient(90deg, #0b6b58 0%, #105c92 100%);
+  background: linear-gradient(90deg, #800020 0%, #800020 100%);
 }
 
 .card:hover {
   transform: translateY(-6px);
   box-shadow: 0 28px 58px rgba(11, 44, 34, 0.12);
-  border-color: rgba(11, 107, 88, 0.16);
+  border-color: rgba(128, 0, 32, 0.16);
 }
 
 .cardTop {
@@ -129,7 +129,7 @@
   border-radius: 20px;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, rgba(11, 107, 88, 0.12) 0%, rgba(16, 92, 146, 0.12) 100%);
+  background: linear-gradient(135deg, rgba(128, 0, 32, 0.12) 0%, rgba(128, 0, 32, 0.12) 100%);
 }
 
 .iconBadge {
@@ -139,7 +139,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 16px;
-  background: linear-gradient(135deg, #0b6b58 0%, #105c92 100%);
+  background: linear-gradient(135deg, #800020 0%, #800020 100%);
   color: #fff;
   font-size: 1.1rem;
   box-shadow: 0 12px 24px rgba(11, 58, 46, 0.16);
@@ -161,7 +161,7 @@
 
 .cardTitle {
   margin: 0;
-  color: #093529;
+  color: #420d20;
   font-size: 1.2rem;
   font-weight: 850;
   line-height: 1.25;
@@ -195,7 +195,7 @@
   min-height: 40px;
   padding: 0 14px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #0b6b58 0%, #0b3f33 100%);
+  background: linear-gradient(135deg, #800020 0%, #4d1326 100%);
   color: #fff;
   font-weight: 800;
   text-decoration: none;

@@ -117,9 +117,9 @@ const HeroSection = ({ data = "" }) => {
           border-radius: 32px;
           overflow: hidden;
           background:
-            linear-gradient(180deg, rgba(8, 22, 34, 0.2) 0%, rgba(8, 22, 34, 0.54) 100%),
-            #071620;
-          box-shadow: 0 26px 64px rgba(16, 39, 59, 0.2);
+            linear-gradient(180deg, rgba(59, 16, 27, 0.2) 0%, rgba(59, 16, 27, 0.54) 100%),
+            #3b101b;
+          box-shadow: 0 26px 64px rgba(59, 16, 27, 0.2);
           isolation: isolate;
         }
 
@@ -138,7 +138,7 @@ const HeroSection = ({ data = "" }) => {
           gap: 14px;
           padding: 40px;
           color: #fff;
-          background: linear-gradient(135deg, rgba(14, 107, 82, 0.94) 0%, rgba(16, 92, 146, 0.94) 100%);
+          background: linear-gradient(135deg, rgba(128, 0, 32, 0.94) 0%, rgba(128, 0, 32, 0.94) 100%);
         }
 
         .hero-shell__empty span,
@@ -181,7 +181,7 @@ const HeroSection = ({ data = "" }) => {
           gap: 16px;
           align-items: end;
           padding: 28px;
-          background: linear-gradient(180deg, rgba(7, 22, 32, 0) 0%, rgba(7, 22, 32, 0.86) 100%);
+          background: linear-gradient(180deg, rgba(59, 16, 27, 0) 0%, rgba(59, 16, 27, 0.86) 100%);
         }
 
         .hero-shell__copy {

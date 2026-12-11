@@ -2,13 +2,14 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+
 import { useInView } from "react-intersection-observer";
 
 const lightboxCss = `
 .lb-backdrop {
   position: fixed; inset: 0; z-index: 9999;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  background: rgba(38, 30, 46, 0.35);
+  background: rgba(59, 16, 27, 0.35);
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
   animation: lbFade 0.25s ease;
 }
@@ -36,7 +37,7 @@ const lightboxCss = `
   font-size: 1rem; font-weight: 600; color: #111; background: transparent;
   transition: background 0.2s, transform 0.2s;
 }
-.lb-btn:hover { background: #ded6e6; transform: scale(1.06); }
+.lb-btn:hover { background: #fff0cc; transform: scale(1.06); }
 .lb-zoom { min-width: 44px; text-align: center; font-size: 0.8rem; font-weight: 600; color: #111; }
 .lb-caption {
   position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
@@ -393,13 +394,141 @@ const socialMeta = [
   { key: "youtube", icon: "fab fa-youtube", label: "YouTube" },
 ];
 
+const contactCss = `
+.pc { position: relative; overflow: hidden; padding-bottom: 64px; background: #fff6ec; color: #1d1d1b; font-family: "Noto Sans", "Segoe UI", Arial, sans-serif; }
+.pc__flag { height: 8px; background: linear-gradient(90deg, #ff9933 0 33.3%, #fff 33.3% 66.6%, #800020 66.6% 100%); border-bottom: 1px solid #e3d8c6; }
+.pc__bgchakra { position: absolute; right: -130px; top: 70px; width: 480px; color: #64152a; opacity: 0.05; pointer-events: none; animation: pc-spin 140s linear infinite; }
+@keyframes pc-spin { to { transform: rotate(360deg); } }
+.pc__wrap { position: relative; max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+
+/* heading */
+.pc__head { padding: 46px 0 30px; text-align: center; }
+.pc__emblem { width: 62px; height: 62px; margin-bottom: 10px; color: #64152a; }
+.pc__title { margin: 0; font-family: "Noto Serif", Georgia, serif; font-size: clamp(1.7rem, 3.6vw, 2.5rem); font-weight: 700; color: #64152a; }
+.pc__sub { max-width: 60ch; margin: 10px auto 0; color: #5c5c55; font-size: 0.95rem; line-height: 1.7; }
+
+/* tricolor quick tiles */
+.pc__tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 30px; }
+.pc__tile { display: flex; align-items: center; gap: 14px; padding: 18px 20px; border-radius: 6px; text-decoration: none; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+a.pc__tile:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(100, 21, 42, 0.18); }
+.pc__tile i { flex: 0 0 auto; font-size: 1.6rem; }
+.pc__tile small { display: block; font-size: 0.74rem; font-weight: 600; opacity: 0.85; }
+.pc__tile strong { display: block; font-size: 1.02rem; overflow-wrap: anywhere; }
+.pc__tile--saffron { background: url("/civic-ribbons.svg") right bottom / auto 240% no-repeat, linear-gradient(115deg, #ffb657, #f49330); color: #54152a; }
+.pc__tile--white { background: #fff; color: #64152a; border: 2px solid #64152a; }
+.pc__tile--green { background: url("/civic-ribbons.svg") right bottom / auto 240% no-repeat, linear-gradient(115deg, #4d1326, #88404b); color: #fff; }
+
+.pc__grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+
+/* left: application letter */
+.pc__letter { position: relative; padding: 30px 32px 28px 60px; background: #fffdf7; border: 1px solid #e3d8c6; border-radius: 4px; box-shadow: 0 14px 30px rgba(100, 21, 42, 0.1); }
+.pc__letter::before { content: ""; position: absolute; top: 0; bottom: 0; left: 42px; width: 2px; background: rgba(211, 47, 47, 0.3); }
+.pc__stamp { position: absolute; top: 16px; right: 20px; width: 78px; color: #e65100; opacity: 0.28; transform: rotate(-14deg); pointer-events: none; }
+.pc__to { margin: 0 0 16px; font-size: 0.92rem; line-height: 1.6; }
+.pc__to b { color: #64152a; }
+.pc__row { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+.pc__row label { color: #64152a; font-size: 0.9rem; font-weight: 700; white-space: nowrap; }
+.pc__select, .pc__field input { border: 0; border-bottom: 2px dashed #c58a57; background: transparent; font: inherit; color: #1d1d1b; outline: 0; }
+.pc__select { flex: 1; min-width: 0; padding: 6px 2px; color-scheme: light; cursor: pointer; }
+.pc__select option { background: #fff; color: #1d1d1b; }
+.pc__select option:checked { background: #ffe3c7; color: #64152a; }
+.pc__select:focus, .pc__field input:focus, .pc__text:focus { border-bottom-color: #800020; border-bottom-style: solid; }
+.pc__greet { margin: 0 0 4px; font-weight: 600; }
+.pc__text { display: block; width: 100%; min-height: 160px; padding: 0 4px; border: 0; border-bottom: 2px dashed transparent; outline: 0; resize: vertical; background: repeating-linear-gradient(transparent 0 31px, #fff0cc 31px 32px) local; font: inherit; line-height: 32px; color: #1d1d1b; }
+.pc__sign { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+.pc__field { display: flex; flex-direction: column; gap: 2px; }
+.pc__field span { color: #5c5c55; font-size: 0.74rem; font-weight: 600; }
+.pc__field input { padding: 6px 2px; }
+.pc__send { display: inline-flex; align-items: center; gap: 10px; margin-top: 24px; padding: 12px 26px; border: 0; border-bottom: 4px solid #ff9933; border-radius: 4px; background: #64152a; color: #fff; font: inherit; font-weight: 700; cursor: pointer; transition: background 0.2s ease; }
+.pc__send:hover:not(:disabled) { background: #64152a; }
+.pc__send:disabled { opacity: 0.5; cursor: not-allowed; }
+.pc__note { margin: 12px 0 0; color: #800020; font-size: 0.85rem; font-weight: 600; }
+
+/* right: office signboard + map */
+.pc__board { overflow: hidden; background: url("/civic-ribbons.svg") 65% bottom / auto 100% no-repeat, radial-gradient(ellipse at top right, #88404b, transparent 65%), linear-gradient(145deg, #4d1326, #6b2036); color: #fff; border: 4px solid #fff; border-radius: 10px; box-shadow: 0 0 0 3px #64152a, 0 16px 34px rgba(100, 21, 42, 0.25); }
+.pc__board-head { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-bottom: 4px solid #ff9933; }
+.pc__board-chakra { flex: 0 0 auto; width: 44px; height: 44px; color: #fff; }
+.pc__board-head strong { display: block; font-family: "Noto Serif", Georgia, serif; font-size: 1.15rem; line-height: 1.2; }
+.pc__board-head span { display: block; margin-top: 2px; font-size: 0.8rem; opacity: 0.85; }
+.pc__board-body { display: grid; gap: 16px; padding: 20px; }
+.pc__info { display: flex; align-items: flex-start; gap: 14px; }
+.pc__info i { display: grid; flex: 0 0 36px; place-items: center; height: 36px; border-radius: 50%; background: #fff; color: #64152a; }
+.pc__info small { display: block; color: #ffc27d; font-size: 0.74rem; font-weight: 600; }
+.pc__info p, .pc__info a { margin: 0; color: #fff; font-size: 0.92rem; line-height: 1.5; text-decoration: none; overflow-wrap: anywhere; }
+.pc__info a:hover { text-decoration: underline; }
+.pc__board-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; border-top: 4px solid #800020; background: rgba(53, 11, 27, .35); font-size: 0.8rem; }
+.pc__socials { display: flex; gap: 8px; }
+.pc__socials a { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #fff; color: #64152a; text-decoration: none; transition: background 0.2s ease, color 0.2s ease; }
+.pc__socials a:hover { background: #ff9933; }
+
+.pc__map { margin-top: 20px; overflow: hidden; background: #fff; border: 5px solid #fff; border-radius: 10px; box-shadow: 0 0 0 2px #800020, 0 10px 24px rgba(0, 0, 0, 0.12); }
+.pc__map iframe { display: block; width: 100%; height: 240px; border: 0; }
+.pc__map-cap { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px 4px; font-size: 0.8rem; font-weight: 600; color: #64152a; }
+.pc__map-cap a { color: #800020; text-decoration: none; }
+.pc__map-cap a:hover { text-decoration: underline; }
+
+.pc a:focus-visible, .pc button:focus-visible { outline: 2px solid #ff9933; outline-offset: 2px; }
+
+@media (max-width: 960px) {
+  .pc__grid, .pc__tiles { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .pc__letter { padding: 26px 20px 24px 40px; }
+  .pc__letter::before { left: 26px; }
+  .pc__sign { grid-template-columns: 1fr; }
+  .pc__stamp { width: 56px; }
+}
+@media (prefers-reduced-motion: reduce) { .pc__bgchakra { animation: none; } }
+`;
+
+// Demo map location for now. When the real address is ready, put it in info.mapQuery
+// (or set this to "" and the map will use info.address).
+const DEMO_MAP_QUERY = "Nandigram Gram Panchayat, Purba Medinipur, West Bengal";
+
+const SUBJECTS = [
+  "Opinion",
+  "Suggestion",
+  "Certificate or service enquiry",
+  "Scheme information",
+  "Other",
+];
+
+// 24-spoke Ashoka Chakra
+const Chakra = ({ className }) => (
+  <svg className={className} viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+    <g fill="none" stroke="currentColor">
+      <circle cx="50" cy="50" r="46" strokeWidth="4" />
+      <circle cx="50" cy="50" r="7" strokeWidth="3" fill="currentColor" />
+      {Array.from({ length: 24 }).map((_, i) => (
+        <line
+          key={i}
+          x1="50"
+          y1="9"
+          x2="50"
+          y2="43"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          transform={`rotate(${i * 15} 50 50)`}
+        />
+      ))}
+    </g>
+  </svg>
+);
+
 export const ContactSection = ({ info }) => {
-  const [tab, setTab] = useState("contact");
-  const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const [form, setForm] = useState({
+    subject: SUBJECTS[0],
+    message: "",
+    name: "",
+    phone: "",
+    email: "",
+  });
   const [sent, setSent] = useState(false);
 
-  const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(info.address)}&output=embed`;
-  const ready = form.name.trim() && form.email.trim() && form.message.trim();
+  const mapQuery = info.mapQuery || DEMO_MAP_QUERY || info.address;
+  const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&z=13&output=embed`;
+  const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
+  const ready = form.name.trim() && form.phone.trim() && form.message.trim();
 
   const onChange = (e) => {
     setSent(false);
@@ -409,190 +538,238 @@ export const ContactSection = ({ info }) => {
   const onSubmit = (e) => {
     e.preventDefault();
     if (!ready) return;
-    const subject = encodeURIComponent(`Message from ${form.name}`);
+    const subject = encodeURIComponent(`[${form.subject}] from ${form.name}`);
     const body = encodeURIComponent(
-      `${form.message}\n\nFrom: ${form.name}\nEmail: ${form.email}`,
+      `${form.message}\n\nName: ${form.name}\nMobile: ${form.phone}${
+        form.email.trim() ? `\nEmail: ${form.email}` : ""
+      }`,
     );
     window.location.href = `mailto:${info.email}?subject=${subject}&body=${body}`;
     setSent(true);
   };
 
-  const bank = info.bank || {};
-
   return (
-    <section className="vu-contact" aria-labelledby="contact-title">
-      <div className="vu-contact__bg" aria-hidden="true" />
+    <>
+    <section className="pc" aria-labelledby="contact-title">
+      <style dangerouslySetInnerHTML={{ __html: contactCss }} />
+      <div className="pc__flag" aria-hidden="true" />
+      <Chakra className="pc__bgchakra" />
 
-      <div className="vu-contact__card">
-        {/* LEFT: form */}
-        <form className="vu-contact__form" onSubmit={onSubmit}>
-          <h3 className="vu-contact__card-title">Send us a message</h3>
+      <div className="pc__wrap">
+        {/* HEADING */}
+        <header className="pc__head">
+          <Chakra className="pc__emblem" />
+          <h2 id="contact-title" className="pc__title">
+            Contact the Panchayat Office
+          </h2>
+          <p className="pc__sub">
+            Questions, suggestions or a problem in your village? Write to us or
+            visit the office. Every message is read by our team.
+          </p>
+        </header>
 
-          <input
-            className="vu-contact__input"
-            type="text"
-            name="name"
-            placeholder="Your name"
-            value={form.name}
-            onChange={onChange}
-            autoComplete="name"
-          />
-          <input
-            className="vu-contact__input"
-            type="email"
-            name="email"
-            placeholder="Your email"
-            value={form.email}
-            onChange={onChange}
-            autoComplete="email"
-          />
-          <textarea
-            className="vu-contact__input vu-contact__textarea"
-            name="message"
-            rows={5}
-            placeholder="How can we help?"
-            value={form.message}
-            onChange={onChange}
-          />
-
-          <button
-            type="submit"
-            className="vu-contact__submit"
-            disabled={!ready}
+        {/* TRICOLOR QUICK TILES */}
+        <div className="pc__tiles">
+          <a
+            className="pc__tile pc__tile--saffron"
+            href={`tel:${info.phone.replace(/\s/g, "")}`}
           >
-            Send message
-          </button>
+            <i className="fas fa-phone-alt" aria-hidden="true" />
+            <span>
+              <small>Call the office</small>
+              <strong>{info.phone}</strong>
+            </span>
+          </a>
+          <a className="pc__tile pc__tile--white" href={`mailto:${info.email}`}>
+            <i className="far fa-envelope" aria-hidden="true" />
+            <span>
+              <small>Write an email</small>
+              <strong>{info.email}</strong>
+            </span>
+          </a>
+          <div className="pc__tile pc__tile--green">
+            <i className="far fa-clock" aria-hidden="true" />
+            <span>
+              <small>{info.hours ? "Office hours" : "Visit us"}</small>
+              <strong>{info.hours || "Come to the Panchayat Office"}</strong>
+            </span>
+          </div>
+        </div>
 
-          {sent ? (
-            <p className="vu-contact__note">
-              Your email app should open with the message ready to send.
+        <div className="pc__grid">
+          {/* LEFT: letter-style message form */}
+          <form className="pc__letter" onSubmit={onSubmit}>
+            <Chakra className="pc__stamp" />
+
+            <p className="pc__to">
+              To,
+              <br />
+              <b>The Pradhan</b>
+              <br />
+              Gram Panchayat Office
             </p>
-          ) : null}
-        </form>
 
-        {/* RIGHT: map, details, socials */}
-        <div className="vu-contact__side">
-          <div className="vu-contact__map">
-            <iframe
-              title="Office location"
-              src={mapSrc}
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              allowFullScreen
+            <div className="pc__row">
+              <label htmlFor="pc-subject">Subject:</label>
+              <select
+                id="pc-subject"
+                className="pc__select"
+                name="subject"
+                value={form.subject}
+                onChange={onChange}
+              >
+                {SUBJECTS.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <p className="pc__greet">Respected Sir / Madam,</p>
+            <textarea
+              className="pc__text"
+              name="message"
+              aria-label="Your message"
+              placeholder="Write your message here…"
+              value={form.message}
+              onChange={onChange}
             />
-          </div>
 
-          <div className="vu-contact__tabs" role="tablist">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === "contact"}
-              className={tab === "contact" ? "is-active" : ""}
-              onClick={() => setTab("contact")}
-            >
-              Contact
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === "bank"}
-              className={tab === "bank" ? "is-active" : ""}
-              onClick={() => setTab("bank")}
-            >
-              Bank details
-            </button>
-          </div>
+            <p className="pc__greet" style={{ marginTop: 14 }}>
+              Yours faithfully,
+            </p>
+            <div className="pc__sign">
+              <label className="pc__field">
+                <span>Your name *</span>
+                <input
+                  type="text"
+                  name="name"
+                  value={form.name}
+                  onChange={onChange}
+                  autoComplete="name"
+                />
+              </label>
+              <label className="pc__field">
+                <span>Mobile number *</span>
+                <input
+                  type="tel"
+                  name="phone"
+                  value={form.phone}
+                  onChange={onChange}
+                  autoComplete="tel"
+                />
+              </label>
+              <label className="pc__field">
+                <span>Email (optional)</span>
+                <input
+                  type="email"
+                  name="email"
+                  value={form.email}
+                  onChange={onChange}
+                  autoComplete="email"
+                />
+              </label>
+            </div>
 
-          {tab === "contact" ? (
-            <ul className="vu-contact__list">
-              <li className="vu-contact__item vu-contact__item--wide">
-                <i className="fas fa-location-dot" />
+            <button type="submit" className="pc__send" disabled={!ready}>
+              <i className="fas fa-paper-plane" aria-hidden="true" />
+              Send to Panchayat Office
+            </button>
+            {sent ? (
+              <p className="pc__note">
+                Your email app should open with the letter ready to send.
+              </p>
+            ) : null}
+          </form>
+
+          {/* RIGHT: office signboard + map */}
+          <div>
+            <div className="pc__board">
+              <div className="pc__board-head">
+                <Chakra className="pc__board-chakra" />
                 <div>
-                  <span>Address</span>
-                  <p>{info.address}</p>
+                  <strong>Gram Panchayat Office</strong>
+                  <span>গ্রাম পঞ্চায়েত কার্যালয়</span>
                 </div>
-              </li>
-              <li className="vu-contact__item">
-                <i className="fas fa-phone" />
-                <div>
-                  <span>Phone</span>
-                  <a href={`tel:${info.phone.replace(/\s/g, "")}`}>
-                    {info.phone}
-                  </a>
-                </div>
-              </li>
-              <li className="vu-contact__item">
-                <i className="far fa-envelope" />
-                <div>
-                  <span>Email</span>
-                  <a href={`mailto:${info.email}`}>{info.email}</a>
-                </div>
-              </li>
-              {info.hours ? (
-                <li className="vu-contact__item vu-contact__item--wide">
-                  <i className="far fa-clock" />
+              </div>
+
+              <div className="pc__board-body">
+                <div className="pc__info">
+                  <i className="fas fa-location-dot" aria-hidden="true" />
                   <div>
-                    <span>Office hours</span>
-                    <p>{info.hours}</p>
+                    <small>Address</small>
+                    <p>{info.address}</p>
                   </div>
-                </li>
-              ) : null}
-            </ul>
-          ) : (
-            <dl className="vu-contact__bank">
-              <div className="vu-contact__bank-row vu-contact__bank-row--wide">
-                <dt>Account name</dt>
-                <dd>{bank.accountName}</dd>
-              </div>
-              <div className="vu-contact__bank-row">
-                <dt>Account number</dt>
-                <dd>{bank.accountNumber}</dd>
-              </div>
-              <div className="vu-contact__bank-row">
-                <dt>IFSC</dt>
-                <dd>{bank.ifsc}</dd>
-              </div>
-              <div className="vu-contact__bank-row vu-contact__bank-row--wide">
-                <dt>Bank and branch</dt>
-                <dd>{bank.bankBranch}</dd>
-              </div>
-              {bank.upi ? (
-                <div className="vu-contact__bank-row vu-contact__bank-row--wide">
-                  <dt>UPI ID</dt>
-                  <dd>{bank.upi}</dd>
                 </div>
-              ) : null}
-            </dl>
-          )}
+                <div className="pc__info">
+                  <i className="fas fa-phone" aria-hidden="true" />
+                  <div>
+                    <small>Phone</small>
+                    <a href={`tel:${info.phone.replace(/\s/g, "")}`}>
+                      {info.phone}
+                    </a>
+                  </div>
+                </div>
+                <div className="pc__info">
+                  <i className="far fa-envelope" aria-hidden="true" />
+                  <div>
+                    <small>Email</small>
+                    <a href={`mailto:${info.email}`}>{info.email}</a>
+                  </div>
+                </div>
+                {info.hours ? (
+                  <div className="pc__info">
+                    <i className="far fa-clock" aria-hidden="true" />
+                    <div>
+                      <small>Office hours</small>
+                      <p>{info.hours}</p>
+                    </div>
+                  </div>
+                ) : null}
+              </div>
 
-          <div className="vu-contact__socials">
-            {socialMeta.map(({ key, icon, label }) =>
-              info.socials?.[key] ? (
-                <a
-                  key={key}
-                  href={info.socials[key]}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={label}
-                >
-                  <i className={icon} />
+              <div className="pc__board-foot">
+                <span>Follow the Panchayat</span>
+                <div className="pc__socials">
+                  {socialMeta.map(({ key, icon, label }) =>
+                    info.socials?.[key] ? (
+                      <a
+                        key={key}
+                        href={info.socials[key]}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={label}
+                      >
+                        <i className={icon} />
+                      </a>
+                    ) : null,
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="pc__map">
+              <iframe
+                title="Panchayat office location"
+                src={mapSrc}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+              />
+              <div className="pc__map-cap">
+                <span>Find the office</span>
+                <a href={mapLink} target="_blank" rel="noreferrer">
+                  Open in Google Maps
                 </a>
-              ) : null,
-            )}
+              </div>
+            </div>
           </div>
         </div>
       </div>
-
-      <div className="vu-contact__foot">
-        <h2 id="contact-title" className="vu-contact__title">
-          Get in touch with us
-        </h2>
-        <p className="vu-contact__sub">
-          Questions, suggestions or support for the village? Write to us or
-          visit the office. Every message is read by our team.
-        </p>
-      </div>
     </section>
+    
+    </>
   );
 };
 

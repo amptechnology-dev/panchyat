@@ -20,14 +20,14 @@ const Tendersec = ({ notification = [] }) => {
               key={index}
               style={{
                 marginRight: "50px",
-                color: "#281f30",
+                color: "#3b101b",
                 fontWeight: 600,
               }}
             >
               <p style={{ margin: "0px", textAlign: "center" }}>
                 <span
                   style={{
-                    color: "#5e4675",
+                    color: "#800020",
                     fontSize: "25px",
                     animation: "blink 1s infinite",
                   }}

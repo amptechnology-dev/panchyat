@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="640" viewBox="0 0 1440 640" fill="none">
+  <defs>
+    <linearGradient id="ribbon" x1="180" y1="640" x2="1440" y2="160" gradientUnits="userSpaceOnUse"><stop stop-color="#FFB34D" stop-opacity=".02"/><stop offset="1" stop-color="#FFC56B" stop-opacity=".2"/></linearGradient>
+    <linearGradient id="line" x1="0" y1="580" x2="1440" y2="340" gradientUnits="userSpaceOnUse"><stop stop-color="#FFDDA1" stop-opacity=".02"/><stop offset=".75" stop-color="#FFDDA1" stop-opacity=".38"/><stop offset="1" stop-color="#FFDDA1" stop-opacity=".08"/></linearGradient>
+  </defs>
+  <path d="M0 593C370 430 604 752 1074 473C1254 366 1376 230 1440 100V294C1250 535 1030 658 747 640H0Z" fill="url(#ribbon)"/>
+  <path d="M0 620C392 444 650 766 1098 485C1284 369 1386 262 1440 172M0 632C392 456 650 778 1098 497C1284 381 1386 274 1440 184" stroke="url(#line)"/>
+  <path d="M850 0C1040 168 1294 89 1440 252V0Z" fill="#FFDDA1" fill-opacity=".035"/>
+  <!-- Secular civic office: flat roof, public colonnade, steps and flag mast. -->
+  <g stroke="#FFE2B2" stroke-width="1.6" stroke-opacity=".2" stroke-linejoin="round">
+    <path d="M934 310H1370M950 302H1354M966 294H1338M984 286V190H1320V286M972 190H1332V180H972ZM998 180V160H1306V180M1020 160V150H1284V160"/>
+    <path d="M1010 198V277H1024V198ZM1060 198V277H1074V198ZM1110 198V277H1124V198ZM1160 198V277H1174V198ZM1210 198V277H1224V198ZM1260 198V277H1274V198Z"/>
+    <path d="M1038 212H1046V248H1038ZM1088 212H1096V248H1088ZM1188 212H1196V248H1188ZM1238 212H1246V248H1238ZM1138 286V222H1152V286M1152 150V93M1153 94C1165 87 1176 101 1190 94V117C1176 124 1165 110 1153 117"/>
+    <path d="M936 286V222H984M1320 222H1368V286M948 234H960V264H948ZM1342 234H1354V264H1342Z"/>
+  </g>
+  <g fill="#FFE2B2" fill-opacity=".12"><circle cx="1320" cy="65" r="2"/><circle cx="1334" cy="65" r="2"/><circle cx="1348" cy="65" r="2"/><circle cx="1320" cy="79" r="2"/><circle cx="1334" cy="79" r="2"/><circle cx="1348" cy="79" r="2"/></g>
+</svg>

@@ -1,0 +1,68 @@
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: #02040c;
+  opacity: 1;
+}
+
+.intro::backdrop {
+  background: transparent;
+}
+
+:global([data-intro-site]):has(.intro[data-revealing="true"]) {
+  transform-origin: center top;
+  scale: calc(0.95 + 0.05 * var(--intro-reveal, 1));
+}
+
+
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.skip {
+  position: absolute;
+  right: max(clamp(18px, 4vw, 54px), env(safe-area-inset-right));
+  bottom: max(clamp(18px, 4vw, 46px), env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 17px;
+  border: 1px solid rgb(192 220 255 / 32%);
+  border-radius: 99px;
+  background: rgb(3 8 21 / 82%);
+  color: #e8f1ff;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.skip:hover {
+  background: #162844;
+}
+
+.skip:focus-visible {
+  outline: 2px solid #b3daff;
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .intro[open] {
+    display: none;
+  }
+
+}
+

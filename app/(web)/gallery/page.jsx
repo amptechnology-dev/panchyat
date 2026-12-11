@@ -44,7 +44,7 @@ export default async function GallerySection() {
   return <Gallery data={data?.data} />;
 }
 
-export async function GallerySmall() {
+async function GallerySmall() {
   const data = await getData();
   if (!data || data.data?.length === 0) return;
   data.data = data?.data.slice(0, 8);

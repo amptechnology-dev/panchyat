@@ -1,4 +1,9 @@
-import StatsCardGrid from "../components/StatsCardGrid";
+import Link from "next/link";
+import AreaStats from "../components/AreaStats";
+import GalleryCategories from "../components/GalleryCategories";
+import MembersPreview from "../components/MembersPreview";
+import ServicesSection from "../components/ServicesSection";
+import SchemesSection from "../components/SchemesSection";
 
 /* ---------- API helpers ---------- */
 const getHeaders = () => ({
@@ -6,7 +11,7 @@ const getHeaders = () => ({
   "office-id": process.env.OFFICE,
 });
 
-// Office data ekbar fetch, counter ar gallery duto-te use hobe
+// Office data is fetched once and used by both counter and gallery
 async function getOfficeData() {
   try {
     const res = await fetch(`${process.env.BACKLINK}/public/officeData`, {
@@ -44,7 +49,7 @@ async function getCountData(office) {
   }
 }
 
-// Gallery: "gallery" service enabled thakle /public/gallery fetch
+// Gallery: fetch /public/gallery only when the "gallery" service is enabled
 async function getGalleryData(office) {
   try {
     const isActive = office?.enabled_services?.includes("gallery");
@@ -68,339 +73,414 @@ async function getGalleryData(office) {
   }
 }
 
-// About Us: { description, image, video }
-async function getAboutData() {
-  try {
-    const res = await fetch(`${process.env.BACKLINK}/public/about`, {
-      headers: getHeaders(),
-      next: { revalidate: 60 },
-    });
-    if (!res.ok) return null;
-    const json = await res.json();
-    const d = json?.data;
-    return d && !Array.isArray(d) ? d : Array.isArray(d) ? d[0] || null : null;
-  } catch (error) {
-    console.error("[about] error:", error.message);
-    return null;
-  }
-}
-
-// Founder: { accordions: [{ title, text }] } (Mission / Vision cards ekhan theke)
-async function getFounderData() {
-  try {
-    const res = await fetch(`${process.env.BACKLINK}/public/founder`, {
-      headers: getHeaders(),
-      next: { revalidate: 60 },
-    });
-    if (!res.ok) return null;
-    const json = await res.json();
-    return json?.data || null;
-  } catch (error) {
-    console.error("[founder] error:", error.message);
-    return null;
-  }
-}
-
 /* ---------- Helpers ---------- */
-// Full URL hole direct, na hole BACKPUBLIC jure
+// Full URL is used as-is, otherwise it is joined to the backend public URL
 const resolveSrc = (value) => {
   if (typeof value !== "string" || !value.trim()) return "";
   const v = value.trim();
   if (/^https?:\/\//i.test(v)) return v;
-  const back = process.env.NEXT_PUBLIC_BACKPUBLIC || "";
+  const back = (
+    process.env.NEXT_PUBLIC_BACKPUBLIC ||
+    process.env.BACKLINK ||
+    ""
+  ).replace(/\/+$/, "");
   return `${back}/${v.replace(/^public\//, "").replace(/^\/+/, "")}`;
 };
 
-const getGalleryImage = (item) =>
-  resolveSrc(item?.image || item?.photo || item?.img || item?.url || "");
-
-/* ============ ABOUT: fallback (API te data na thakle) ============ */
-const aboutDefaults = {
-  image: "/about.png",
-  kicker: "About Us",
-  title: "Working together for a stronger village",
-  paragraphs: [
-    "We are a community-driven office dedicated to serving the people of our village with transparency and care.",
-    "From certificates to infrastructure, our team works every day to make public services simple and accessible.",
-  ],
-  facts: [
-    { value: "25+", label: "Years of service" },
-    { value: "1200+", label: "Families supported" },
-    { value: "70+", label: "Projects completed" },
-  ],
-  cards: [
-    {
-      title: "Our Mission",
-      text: "To deliver fast, fair and transparent services that improve everyday life for every resident.",
-    },
-    {
-      title: "Our Vision",
-      text: "A self-reliant, clean and prosperous village where every family has opportunity.",
-    },
-    {
-      title: "Our Values",
-      text: "Transparency, integrity, inclusion and service first.",
-    },
-  ],
+// Finds the image value in a gallery item, whatever shape the API uses
+const pickImage = (item) => {
+  if (!item) return "";
+  if (typeof item === "string") return item;
+  const v =
+    item.image ??
+    item.photo ??
+    item.img ??
+    item.url ??
+    item.src ??
+    item.path ??
+    item.file ??
+    item.images?.[0] ??
+    item.photos?.[0];
+  if (typeof v === "string") return v;
+  if (v && typeof v === "object") {
+    return v.url || v.src || v.path || v.secure_url || "";
+  }
+  return "";
 };
 
-// description ke paragraph e bhag kore (new line diye)
-const splitParagraphs = (text) =>
-  String(text || "")
-    .split(/\n+/)
-    .map((p) => p.trim())
-    .filter(Boolean);
+const getGalleryImage = (item) => resolveSrc(pickImage(item));
 
-const formatFact = (item) => ({
-  value: `${Number(item?.value ?? 0).toLocaleString("en-IN")}+`,
-  label: item?.text || item?.label || "",
-});
+// Groups gallery items by category. Each category = { name, cover, images[] }.
+// Handles both shapes: items that already hold an images array, or flat items with a category field.
+const buildCategories = (items) => {
+  const map = new Map();
+  (Array.isArray(items) ? items : []).forEach((item) => {
+    const c = item?.category;
+    const name =
+      (typeof c === "string" ? c : c?.name) ||
+      item?.category_name ||
+      item?.title ||
+      item?.name ||
+      "Gallery";
+    const list = [item?.images, item?.photos, item?.gallery].find(Array.isArray);
+    const imgs = (list ? list.map(getGalleryImage) : [getGalleryImage(item)]).filter(Boolean);
+    const cover =
+      resolveSrc(pickImage(item?.cover ?? item?.main_image ?? item?.thumbnail)) || imgs[0] || "";
+    if (!cover) return;
 
-const aboutCss = `
-.vu-about {
-  padding: 72px 20px;
-  background: linear-gradient(180deg, #ede9f2 0%, #f7f5f9 100%);
-}
-.vu-about__inner { max-width: 1200px; margin: 0 auto; }
-.vu-about__top {
-  display: grid;
-  grid-template-columns: 1fr 1.1fr;
-  gap: 56px;
-  align-items: center;
-}
-.vu-about__media { position: relative; }
-.vu-about__media img {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  border-radius: 20px;
-  background: #e6dfec;
-  box-shadow: 0 22px 44px -28px rgba(103, 77, 128, 0.6);
-}
-.vu-about__placeholder {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  display: grid;
-  place-items: center;
-  background: #e2e2e2;
-  border-radius: 20px;
-  box-shadow: 0 22px 44px -28px rgba(0, 0, 0, 0.35);
-}
-.vu-about__badge {
+    const cat = map.get(name) || { name, cover, images: [] };
+    [cover, ...imgs].forEach((src) => {
+      if (!cat.images.includes(src)) cat.images.push(src);
+    });
+    map.set(name, cat);
+  });
+  return [...map.values()];
+};
+
+// Local images from the Next.js /public folder (path starts with "/", no "public" in it).
+// Used whenever the gallery API gives no images. EDIT these to match your real file names.
+const LOCAL_GALLERY = [
+  "/gallery/1.jpg",
+  "/gallery/2.jpg",
+  "/gallery/3.jpg",
+  "/gallery/4.jpg",
+  "/gallery/5.jpg",
+  "/gallery/6.jpg",
+];
+
+// Demo categories: shown only when the gallery API returns no images.
+// Images are generated placeholders, so they always load. Delete this block once real data is in.
+const demoImg = (label, c1, c2) =>
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="560" viewBox="0 0 800 560">` +
+      `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">` +
+      `<stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/>` +
+      `</linearGradient></defs>` +
+      `<rect width="800" height="560" fill="url(#g)"/>` +
+      `<text x="400" y="300" font-family="Arial,sans-serif" font-size="46" font-weight="700" fill="#fff" text-anchor="middle">${label}</text>` +
+      `</svg>`
+  );
+
+const makeDemo = (name, c1, c2, count) => {
+  const images = Array.from({ length: count }, (_, i) => demoImg(`${name} ${i + 1}`, c1, c2));
+  return { name, cover: images[0], images };
+};
+const DEMO_CATEGORIES = [
+  makeDemo("Festivals", "#c58a57", "#f5d49c", 6),
+  makeDemo("Gram Sabha", "#c58a57", "#f5d49c", 5),
+  makeDemo("Health Camps", "#c58a57", "#f5d49c", 4),
+  makeDemo("Development Works", "#c58a57", "#f5d49c", 7),
+  makeDemo("Sports and Culture", "#c58a57", "#f5d49c", 5),
+  makeDemo("Schools", "#c58a57", "#f5d49c", 4),
+];
+
+const formatCount = (v) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? `${n.toLocaleString("en-IN")}+` : String(v ?? "");
+};
+
+/* ============ STATS + GALLERY MOSAIC ============ */
+const galleryCss = `
+.gw { position: relative; padding: 84px 20px; background: url("/civic-ribbons.svg") right top / max(100%, 1000px) auto no-repeat, radial-gradient(ellipse at 100% 5%, #bc672e 0%, transparent 55%), linear-gradient(125deg, #70291c, #993b14 62%, #69251d); overflow: hidden; }
+.gw::before {
+  content: "";
   position: absolute;
-  left: 16px;
-  bottom: 16px;
-  padding: 6px 14px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  background: rgba(255, 255, 255, 0.92);
-  border-radius: 999px;
+  inset: 0;
+  background:
+    url("/gallery-civic-details.svg") right top / max(100%, 1000px) 100% no-repeat,
+    radial-gradient(600px 300px at 90% 0%, rgba(230, 81, 0, 0.28), transparent 70%),
+    radial-gradient(500px 300px at 0% 100%, rgba(255, 193, 7, 0.25), transparent 70%);
+  pointer-events: none;
 }
-.vu-about__kicker {
-  display: inline-block;
-  padding: 4px 12px;
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  background: #ded6e6;
-  border-radius: 999px;
-}
-.vu-about__title { margin: 14px 0 12px; font-size: 1.8rem; line-height: 1.2; font-weight: 700; color: #111; }
-.vu-about__text p { margin: 0 0 12px; font-size: 0.92rem; line-height: 1.7; color: #3b3b3b; }
-.vu-about__facts { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 22px; }
-.vu-about__fact {
-  padding: 12px 18px;
-  background: #fff;
-  border: 1px solid rgba(103, 77, 128, 0.22);
-  border-radius: 12px;
-}
-.vu-about__fact strong { display: block; font-size: 1.3rem; color: #674d80; }
-.vu-about__fact span { font-size: 0.78rem; color: #3b3b3b; }
-.vu-about__btn {
-  display: inline-flex;
-  padding: 10px 20px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #111;
-  text-decoration: none;
-  background: #d3c9de;
-  border: 1px solid rgba(103, 77, 128, 0.35);
-  border-radius: 10px;
-  transition: transform 0.3s ease, background 0.3s;
-}
-.vu-about__btn:hover { transform: translateY(-2px); background: #cdbdde; }
+.gw__inner { position: relative; max-width: 1240px; margin: 0 auto; }
 
-.vu-about__cards {
-  margin-top: 48px;
+.gw__head { max-width: 640px; margin-bottom: 36px; }
+.gw__kicker {
+  display: inline-block;
+  padding: 5px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  color: #ffc27d;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.gw__title {
+  margin: 14px 0 10px;
+  font-family: "Anton", "Impact", sans-serif;
+  font-weight: 400;
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  line-height: 1.02;
+  text-transform: uppercase;
+  color: #fff;
+}
+.gw__title span { color: #ff9a3c; }
+.gw__sub { margin: 0; color: rgba(255, 255, 255, 0.72); line-height: 1.7; }
+
+/* ---------- bento mosaic ---------- */
+.gw__mosaic {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 170px;
+  grid-auto-flow: dense;
+  gap: 12px;
 }
-.vu-about__card {
-  padding: 24px;
+.gw__tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #800020;
+  isolation: isolate;
+}
+.gw__tile:nth-child(3n + 2) { background: #e65100; }
+.gw__tile:nth-child(3n) { background: #800020; }
+.gw__tile:nth-child(1) { grid-column: span 2; grid-row: span 2; }
+.gw__tile:nth-child(4) { grid-row: span 2; }
+.gw__tile:nth-child(6) { grid-column: span 2; }
+.gw__tile:nth-child(9) { grid-column: span 2; }
+
+.gw__img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(0.7) contrast(1.05);
+  transform: scale(1.02);
+  transition: transform 0.6s ease, filter 0.6s ease;
+}
+.gw__tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(100, 21, 42, 0.1) 20%, rgba(100, 21, 42, 0.88) 100%);
+  transition: opacity 0.4s ease;
+}
+.gw__tile:hover .gw__img { transform: scale(1.1); filter: grayscale(0) contrast(1); }
+.gw__tile:hover::after { opacity: 0.75; }
+
+.gw__idx {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+.gw__info { position: absolute; left: 18px; right: 18px; bottom: 14px; display: flex; flex-direction: column; gap: 2px; }
+.gw__num {
+  font-family: "Anton", "Impact", sans-serif;
+  font-weight: 400;
+  font-size: clamp(2rem, 3.4vw, 3rem);
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1.5px #fff;
+  transition: color 0.35s ease;
+}
+.gw__tile:hover .gw__num { color: #fff; }
+.gw__tile:nth-child(1) .gw__num { font-size: clamp(3.2rem, 6vw, 5.2rem); }
+.gw__lbl { color: #ffd2a1; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+
+/* ---------- moments strip ---------- */
+.gw__strip-title {
+  margin: 44px 0 14px;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* ---------- browse header + View all button ---------- */
+.gw__browse-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 44px 0 14px;
+}
+.gw__browse-head .gw__strip-title { margin: 0; }
+.gw__viewall {
+  padding: 9px 22px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+.gw__viewall:hover { background: #fff; color: #64152a; transform: translateY(-2px); }
+
+.gw__strip { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.gw__track { display: flex; width: max-content; animation: gw-scroll 45s linear infinite; }
+.gw__strip:hover .gw__track { animation-play-state: paused; }
+.gw__item {
+  flex: 0 0 auto;
+  width: 340px;
+  height: 230px;
+  margin: 0 16px 0 0;
+  padding: 0;
+  overflow: hidden;
+  border: 3px solid #fff;
+  border-radius: 14px;
   background: #fff;
-  border: 1px solid rgba(103, 77, 128, 0.22);
-  border-radius: 16px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+  cursor: zoom-in;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
-.vu-about__card p { margin: 0; font-size: 0.9rem; line-height: 1.65; color: #3b3b3b; }
-.vu-about__label { margin: 0 0 10px; font-size: 1.05rem; font-weight: 700; color: #674d80; }
+.gw__item img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gw__item:hover { transform: translateY(-4px); box-shadow: 0 16px 30px rgba(0, 0, 0, 0.45); }
+.gw__item:focus-visible { outline: 3px solid #ff9933; outline-offset: 3px; }
+@keyframes gw-scroll { to { transform: translateX(-50%); } }
+
+.gw__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 40px; }
+.gw__btn {
+  padding: 13px 28px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+.gw__btn:hover { transform: translateY(-2px); }
+.gw__btn--solid { background: #e65100; color: #fff; }
+.gw__btn--solid:hover { background: #800020; }
+.gw__btn--outline { border: 2px solid #fff; color: #fff; }
+.gw__btn--outline:hover { background: #fff; color: #64152a; }
 
 @media (max-width: 900px) {
-  .vu-about__top { grid-template-columns: 1fr; gap: 32px; }
-  .vu-about__cards { grid-template-columns: 1fr; }
+  .gw__mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 160px; }
+  .gw__tile:nth-child(n) { grid-column: span 1; grid-row: span 1; }
+  .gw__tile:nth-child(1) { grid-column: span 2; grid-row: span 2; }
 }
-@media (max-width: 480px) {
-  .vu-about__title { font-size: 1.5rem; }
+@media (max-width: 520px) { .gw { padding: 56px 16px; } .gw__item { width: 250px; height: 170px; } }
+@media (prefers-reduced-motion: reduce) {
+  .gw__track { animation: none; }
+  .gw__strip { overflow-x: auto; }
 }
 `;
 
 export default async function StatsCard({ afterStats = null }) {
-  // Office data ekbar, tarpor baki shob parallel e
+  // Office data once, then everything else in parallel
   const office = await getOfficeData();
 
-  const [data, aboutApi, founderApi, galleryData] = await Promise.all([
+  const [data, galleryData] = await Promise.all([
     getCountData(office),
-    getAboutData(),
-    getFounderData(),
     getGalleryData(office),
   ]);
 
   const baseMetrics = Array.isArray(data) ? data.slice(0, 9) : [];
 
-  /* ---------- Gallery chhobi (API theke) ---------- */
-  const galleryImages = (Array.isArray(galleryData) ? galleryData : [])
+  /* ---------- Gallery images (from API) ---------- */
+  const apiImages = (Array.isArray(galleryData) ? galleryData : [])
     .map(getGalleryImage)
     .filter(Boolean);
 
-  /* ---------- Protita stats card e gallery chhobi jure dewa ---------- */
-  // Chhobi kom hole prothom theke abar repeat hobe
+  // API images first; if there are none, use the local /public images
+  const galleryImages = apiImages.length ? apiImages : LOCAL_GALLERY;
+
+  const categories = apiImages.length
+    ? buildCategories(galleryData)
+    : DEMO_CATEGORIES;
+
+  // DEBUG: prints in the terminal running `next dev`. Remove once images show up.
+  console.log("[gallery] services:", office?.enabled_services);
+  console.log("[gallery] first item:", galleryData?.[0]);
+  console.log("[gallery] first src:", galleryImages[0]);
+
+  /* ---------- Attach a gallery image to every counter tile ---------- */
+  // If there are fewer images than counters, images repeat from the start
   const metrics = baseMetrics.map((m, i) => {
     if (!galleryImages.length) return m;
     const img = galleryImages[i % galleryImages.length];
     return { ...m, image: img, src: img, img };
   });
 
-  /* ---------- About data (API + fallback) ---------- */
-  const apiParagraphs = splitParagraphs(aboutApi?.description);
-
-  const about = {
-    image: aboutApi?.image || aboutDefaults.image,
-    kicker: aboutDefaults.kicker,
-    title: aboutDefaults.title,
-    paragraphs: apiParagraphs.length ? apiParagraphs : aboutDefaults.paragraphs,
-    // Counter API theke prothom 3 ta
-    facts: baseMetrics.length
-      ? baseMetrics.slice(0, 3).map(formatFact)
-      : aboutDefaults.facts,
-    // Founder API er accordion theke prothom 3 ta
-    cards: founderApi?.accordions?.length
-      ? founderApi.accordions
-          .slice(0, 3)
-          .map((a) => ({ title: a.title, text: a.text }))
-      : aboutDefaults.cards,
-  };
+  /* ---------- Moments strip (needs at least 6 items, doubled for a seamless loop) ---------- */
+  const stripBase = galleryImages.length
+    ? Array.from(
+        { length: Math.max(6, Math.min(galleryImages.length, 12)) },
+        (_, i) => galleryImages[i % galleryImages.length]
+      )
+    : [];
 
   return (
     <>
-      {/* ================= STATS (chhobi gallery API theke) ================= */}
-      <section className="vu-stories" aria-labelledby="stats-title">
-        <div className="vu-stories__head">
-          <h2 id="stats-title" className="vu-stories__title">
-            Civic progress at a <span>glance</span>
-          </h2>
-          <p className="vu-stories__sub">
-            Key public counters arranged in a cleaner dashboard format for quick
-            review by residents and officials.
-          </p>
-        </div>
+      {/* ================= STATS + GALLERY MOSAIC ================= */}
+      <section className="gw" aria-labelledby="stats-title">
+        <style dangerouslySetInnerHTML={{ __html: galleryCss }} />
+        <div className="gw__inner">
+          <header className="gw__head">
+            <span className="gw__kicker">Our Images</span>
+            <h2 id="stats-title" className="gw__title">
+              Gallery
+            </h2>
+            <p className="gw__sub">
+              Key public counters, shown over moments from our village, for
+              quick review by residents and officials.
+            </p>
+          </header>
 
-        <StatsCardGrid metrics={metrics} images={galleryImages} />
+          {metrics.length > 0 && (
+            <div className="gw__mosaic">
+              {metrics.map((m, i) => (
+                <article key={`${m.text || m.label}-${i}`} className="gw__tile">
+                  {m.image && (
+                    <img className="gw__img" src={m.image} alt="" loading="lazy" />
+                  )}
+                  <span className="gw__idx">{String(i + 1).padStart(2, "0")}</span>
+                  <div className="gw__info">
+                    <strong className="gw__num">{formatCount(m.value)}</strong>
+                    <span className="gw__lbl">{m.text || m.label}</span>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
 
-        <div className="vu-stories__actions">
-          <a href="/service" className="vu-stories__btn vu-stories__btn--solid">
-            Our Services
-          </a>
-          <a
-            href="/contact"
-            className="vu-stories__btn vu-stories__btn--outline"
-          >
-            Contact Us
-          </a>
+          {categories.length > 0 && (
+            <>
+              <div className="gw__browse-head">
+                <p className="gw__strip-title">Browse by category</p>
+                <Link href="/gallery" className="gw__viewall">
+                  View all
+                </Link>
+              </div>
+              <GalleryCategories categories={categories} />
+            </>
+          )}
+
+          <div className="gw__actions">
+            <a href="/service" className="gw__btn gw__btn--solid">
+              Our Services
+            </a>
+            <a href="/contact" className="gw__btn gw__btn--outline">
+              Contact Us
+            </a>
+          </div>
         </div>
       </section>
 
-      {/* What we do (Home theke prop hishebe ashe) */}
+      {/* What we do (comes from Home as a prop) */}
       {afterStats}
 
-      {/* ================= ABOUT, MISSION & VISION ================= */}
-      <section className="vu-about" aria-labelledby="about-title">
-        <style dangerouslySetInnerHTML={{ __html: aboutCss }} />
-        <div className="vu-about__inner">
-          <div className="vu-about__top">
-            <div className="vu-about__media">
-              {about.image ? (
-                <img src={about.image} alt="Our work with the community" />
-              ) : (
-                <div
-                  className="vu-about__placeholder"
-                  role="img"
-                  aria-label="Image placeholder"
-                >
-                  <svg
-                    width="56"
-                    height="56"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="#9a9a9a"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <rect x="3" y="3" width="18" height="18" rx="2" />
-                    <circle cx="8.5" cy="8.5" r="1.5" />
-                    <path d="M21 15l-5-5L5 21" />
-                  </svg>
-                </div>
-              )}
-              <span className="vu-about__badge">Serving the community</span>
-            </div>
+      {/* ================= POPULATION & SCHOOLS ================= */}
+      <AreaStats />
 
-            <div className="vu-about__content">
-              <span className="vu-about__kicker">{about.kicker}</span>
-              <h2 id="about-title" className="vu-about__title">
-                {about.title}
-              </h2>
-              <div className="vu-about__text">
-                {about.paragraphs.map((p, i) => (
-                  <p key={i}>{p}</p>
-                ))}
-              </div>
-              <div className="vu-about__facts">
-                {about.facts.map((f, i) => (
-                  <div key={`${f.label}-${i}`} className="vu-about__fact">
-                    <strong>{f.value}</strong>
-                    <span>{f.label}</span>
-                  </div>
-                ))}
-              </div>
-              <a href="/About" className="vu-about__btn">
-                Read our full story
-              </a>
-            </div>
-          </div>
-
-          <div className="vu-about__cards">
-            {about.cards.map((c, i) => (
-              <article key={`${c.title}-${i}`} className="vu-about__card">
-                <h3 className="vu-about__label">{c.title}</h3>
-                <p>{c.text}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* ================= MEMBERS PREVIEW ================= */}
+      <MembersPreview />
+      <ServicesSection />
+      <SchemesSection />
     </>
   );
 }

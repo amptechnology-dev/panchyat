@@ -1,15 +1,15 @@
 .wrapper {
-  --purple: #cdbdde;
-  --purple-deep: #57416c;
+  --purple: #800020;
+  --purple-deep: #800020;
   --purple-soft: #f3eff6;
   --ink: #1a1a1f;
-  --border: #ddd4e5;
+  --border: #fff0cc;
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
 
   position: relative;
   padding: 36px 20px 44px;
   background:
-    radial-gradient(900px 300px at 100% 0%, rgba(103, 77, 129, 0.07), transparent 70%),
+    radial-gradient(900px 300px at 100% 0%, rgba(128, 0, 32, 0.07), transparent 70%),
     linear-gradient(180deg, #faf9fb 0%, #f4f2f7 100%);
   overflow: hidden;
 }
@@ -46,7 +46,7 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #62477b;
+  color: #800020;
 }
 
 .headTitle h2 {
@@ -79,8 +79,8 @@
   white-space: nowrap;
   transition: color 0.25s var(--ease);
 }
-.allLink:hover { color: #62477b; }
-.allLink .arrow { color: #62477b; }
+.allLink:hover { color: #800020; }
+.allLink .arrow { color: #800020; }
 .allLink:hover .arrow { transform: translateX(4px); }
 
 .arrow {
@@ -118,7 +118,7 @@
   transform: translateY(-3px);
   background: #fff;
   border-color: var(--purple);
-  box-shadow: 0 10px 22px -10px rgba(103, 77, 129, 0.38);
+  box-shadow: 0 10px 22px -10px rgba(128, 0, 32, 0.38);
   outline: none;
 }
 
@@ -139,7 +139,7 @@
   font-size: 1.45rem;
   line-height: 1;
   font-weight: 800;
-  color: #62477b;
+  color: #800020;
   transition: transform 0.3s var(--ease);
 }
 
@@ -163,7 +163,7 @@
 }
 
 .newsCard:hover .dateBar { width: 56px; }
-.newsCard:hover .newsDate { background: linear-gradient(180deg, #e7e1ed, #f3eff6); }
+.newsCard:hover .newsDate { background: linear-gradient(180deg, #fff0cc, #f3eff6); }
 .newsCard:hover .newsDate b { transform: scale(1.08); }
 
 .newsBody {
@@ -196,7 +196,7 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #62477b;
+  color: #800020;
 }
 .newsCard:hover .readMore .arrow { transform: translateX(5px); }
 
@@ -205,7 +205,7 @@
   right: 8px;
   bottom: -8px;
   width: 64px;
-  color: #62477b;
+  color: #800020;
   opacity: 0.1;
   pointer-events: none;
   transition: transform 0.5s var(--ease), opacity 0.4s var(--ease);
@@ -253,15 +253,15 @@
 .tab:hover {
   transform: translateY(-2px);
   border-color: var(--purple);
-  color: #62477b;
-  box-shadow: 0 6px 12px -8px rgba(103, 77, 129, 0.5);
+  color: #800020;
+  box-shadow: 0 6px 12px -8px rgba(128, 0, 32, 0.5);
 }
 
 .inputGeneral:checked ~ .tabList .tabGeneral,
 .inputExam:checked ~ .tabList .tabExam {
   background: var(--purple);
   border-color: var(--purple);
-  color: #1d1d1b;
+  color: #fff;
 }
 
 .inputGeneral:focus-visible ~ .tabList .tabGeneral,
@@ -288,7 +288,7 @@
   to   { opacity: 1; transform: translateY(0); }
 }
 
-.noticeList li { border-bottom: 1px solid #ddd4e5; }
+.noticeList li { border-bottom: 1px solid #fff0cc; }
 .noticeList li:last-child { border-bottom: 0; }
 
 .noticeItem {
@@ -304,7 +304,7 @@
 .noticeItem:hover,
 .noticeItem:focus-visible {
   transform: translateX(5px);
-  background: linear-gradient(90deg, rgba(103, 77, 129, 0.06), transparent);
+  background: linear-gradient(90deg, rgba(128, 0, 32, 0.06), transparent);
   outline: none;
 }
 
@@ -316,7 +316,7 @@
   justify-content: center;
   padding: 7px 4px;
   background: var(--purple);
-  color: #1d1d1b;
+  color: #fff;
   line-height: 1;
   transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), background 0.3s var(--ease);
 }
@@ -327,7 +327,7 @@
 .noticeItem:hover .noticeDate {
   background: var(--primary);
   transform: scale(1.06);
-  box-shadow: 0 6px 12px -6px rgba(87, 65, 108, 0.7);
+  box-shadow: 0 6px 12px -6px rgba(128, 0, 32, 0.7);
 }
 
 .noticeTitle {
@@ -345,7 +345,7 @@
   padding: 18px;
   font-size: 0.85rem;
   text-align: center;
-  color: #6b6b73;
+  color: #800020;
   background: rgba(255, 255, 255, 0.7);
   border: 1px dashed var(--border);
   list-style: none;
@@ -393,9 +393,9 @@
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #57416c;
+  color: #800020;
   background: #f3eff6;
-  border: 1px solid rgba(103, 77, 129, 0.35);
+  border: 1px solid rgba(128, 0, 32, 0.35);
   border-radius: 999px;
 }
 
@@ -406,7 +406,7 @@
   font-weight: 700;
   color: #1a1a1f;
 }
-.faqHeading em { font-style: normal; color: #674d81; }
+.faqHeading em { font-style: normal; color: #800020; }
 
 .faqText {
   margin: 0 0 20px;
@@ -432,24 +432,24 @@
               background 0.3s, border-color 0.3s, color 0.3s;
 }
 
-.faqBtnPrimary { background: #cdbdde; color: #1d1d1b; }
+.faqBtnPrimary { background: #800020; color: #fff; }
 .faqBtnPrimary:hover {
   transform: translateY(-2px);
-  background: #cdbdde;
-  box-shadow: 0 10px 20px -8px rgba(87, 65, 108, 0.6);
+  background: #800020;
+  box-shadow: 0 10px 20px -8px rgba(128, 0, 32, 0.6);
 }
 .faqBtnPrimary:hover .arrow { transform: translateX(4px); }
 
 .faqBtnGhost {
-  color: #57416c;
+  color: #800020;
   background: #fff;
-  border: 1px solid rgba(103, 77, 129, 0.5);
+  border: 1px solid rgba(128, 0, 32, 0.5);
 }
 .faqBtnGhost:hover {
   transform: translateY(-2px);
   background: #fff;
-  border-color: #674d81;
-  box-shadow: 0 8px 16px -10px rgba(87, 65, 108, 0.5);
+  border-color: #800020;
+  box-shadow: 0 8px 16px -10px rgba(128, 0, 32, 0.5);
 }
 
 /* ---------- Accordion ---------- */
@@ -457,7 +457,7 @@
 
 .faqItem {
   background: #f7f5f9;
-  border: 1px solid rgba(103, 77, 129, 0.22);
+  border: 1px solid rgba(128, 0, 32, 0.22);
   border-radius: 12px;
   transition: transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1),
               background 0.3s, border-color 0.3s, box-shadow 0.3s;
@@ -466,14 +466,14 @@
 .faqItem:hover {
   transform: translateY(-2px);
   background: #fff;
-  border-color: rgba(103, 77, 129, 0.55);
-  box-shadow: 0 10px 22px -14px rgba(87, 65, 108, 0.5);
+  border-color: rgba(128, 0, 32, 0.55);
+  box-shadow: 0 10px 22px -14px rgba(128, 0, 32, 0.5);
 }
 
 .faqItem[open] {
   background: #fff;
-  border-color: #674d81;
-  box-shadow: 0 14px 28px -16px rgba(87, 65, 108, 0.55);
+  border-color: #800020;
+  box-shadow: 0 14px 28px -16px rgba(128, 0, 32, 0.55);
 }
 
 .faqQuestion {
@@ -486,13 +486,13 @@
   user-select: none;
 }
 .faqQuestion::-webkit-details-marker { display: none; }
-.faqQuestion:focus-visible { outline: 2px solid #674d81; outline-offset: 2px; border-radius: 12px; }
+.faqQuestion:focus-visible { outline: 2px solid #800020; outline-offset: 2px; border-radius: 12px; }
 
 .faqNum {
   flex-shrink: 0;
   font-size: 0.74rem;
   font-weight: 700;
-  color: #674d81;
+  color: #800020;
 }
 
 .faqQText {
@@ -504,7 +504,7 @@
   transition: color 0.25s;
 }
 .faqItem:hover .faqQText,
-.faqItem[open] .faqQText { color: #57416c; }
+.faqItem[open] .faqQText { color: #800020; }
 
 /* plus → cross icon */
 .faqIcon {
@@ -514,7 +514,7 @@
   height: 26px;
   border-radius: 50%;
   background: #f3eff6;
-  border: 1px solid rgba(103, 77, 129, 0.4);
+  border: 1px solid rgba(128, 0, 32, 0.4);
   transition: transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1),
               background 0.3s, border-color 0.3s;
 }
@@ -526,17 +526,17 @@
   left: 50%;
   width: 10px;
   height: 1.6px;
-  background: #cdbdde;
+  background: #800020;
   transform: translate(-50%, -50%);
   transition: background 0.3s;
 }
 .faqIcon::after { transform: translate(-50%, -50%) rotate(90deg); }
 
-.faqItem:hover .faqIcon { border-color: #674d81; }
+.faqItem:hover .faqIcon { border-color: #800020; }
 .faqItem[open] .faqIcon {
   transform: rotate(135deg);
-  background: #cdbdde;
-  border-color: #674d81;
+  background: #800020;
+  border-color: #800020;
 }
 .faqItem[open] .faqIcon::before,
 .faqItem[open] .faqIcon::after { background: #fff; }

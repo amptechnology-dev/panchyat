@@ -1,0 +1,484 @@
+
+> govermentapp@0.1.0 build
+> next build
+
+  ▲ Next.js 14.2.3
+  - Environments: .env.local
+
+   Creating an optimized production build ...
+Browserslist: caniuse-lite is outdated. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+<w> [webpack.cache.PackFileCacheStrategy] Skipped not serializable cache item 'Compilation/modules|javascript/auto|C:\Users\Sonali\panchyat\node_modules\next\dist\build\webpack\loaders\next-flight-css-loader.js??ruleSet[1].rules[14].oneOf[7].use[0]!C:\Users\Sonali\panchyat\node_modules\next\dist\build\webpack\loaders\css-loader\src\index.js??ruleSet[1].rules[14].oneOf[7].use[1]!C:\Users\Sonali\panchyat\node_modules\next\dist\build\webpack\loaders\postcss-loader\src\index.js??ruleSet[1].rules[14].oneOf[7].use[2]!C:\Users\Sonali\panchyat\app\(web)\styles\gallery.module.css|ssr': No serializer registered for Warning
+<w> while serializing webpack/lib/cache/PackFileCacheStrategy.PackContentItems -> webpack/lib/NormalModule -> Array { 1 items } -> webpack/lib/ModuleWarning -> Warning
+ ⚠ Compiled with warnings
+
+./app/(web)/styles/gallery.module.css
+Warning
+
+(322:3) autoprefixer: end value has mixed support, consider using flex-end instead
+
+Import trace for requested module:
+./app/(web)/styles/gallery.module.css
+./app/(web)/components/Gallery.jsx
+
+Browserslist: caniuse-lite is outdated. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ ✓ Compiled successfully
+   Linting and checking validity of types ...
+
+   We detected TypeScript in your project and reconfigured your tsconfig.json file for you. Strict-mode is set to false by default.
+   The following suggested values were added to your tsconfig.json. These values can be changed to fit your project's needs:
+
+   	- include was updated to add '.next-build-check/types/**/*.ts'
+
+
+./app/(dashboard)/dashboard/aboutus/page.js
+249:19  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./app/(dashboard)/dashboard/activity/page.js
+207:19  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+248:19  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./app/(dashboard)/dashboard/banner/page.js
+174:19  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./app/(dashboard)/dashboard/founder/page.js
+193:13  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./app/(dashboard)/dashboard/galleryform/page.js
+222:19  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./app/(dashboard)/dashboard/members/page.js
+268:19  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./app/(dashboard)/dashboard/offices/page.js
+224:15  Warning: Image elements must have an alt prop, either with meaningful text, or an empty string for decorative images.  jsx-a11y/alt-text
+249:15  Warning: Image elements must have an alt prop, either with meaningful text, or an empty string for decorative images.  jsx-a11y/alt-text
+299:15  Warning: Image elements must have an alt prop, either with meaningful text, or an empty string for decorative images.  jsx-a11y/alt-text
+322:15  Warning: Image elements must have an alt prop, either with meaningful text, or an empty string for decorative images.  jsx-a11y/alt-text
+
+./app/(dashboard)/dashboard/staffadd/page.js
+408:21  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./app/(dashboard)/dashboard/story_video/page.jsx
+50:6  Warning: React Hook useEffect has a missing dependency: 'load'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+
+./app/(dashboard)/dashboard/usermasterpage/page.js
+139:19  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./app/(dashboard)/layout.js
+13:6  Warning: React Hook useEffect has a missing dependency: 'checkAuth'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+
+./app/(dashboard)/Sidebar.js
+69:13  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./app/(web)/components/AdSection.js
+137:19  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./app/(web)/components/AreaStats.jsx
+111:9  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./app/(web)/components/FounderSection.jsx
+191:15  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./app/(web)/components/GalleryCategories.jsx
+113:15  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+131:13  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+138:19  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./app/(web)/components/Header.jsx
+99:13  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./app/(web)/components/ImpactSection.jsx
+121:11  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./app/(web)/components/MembersPreview.jsx
+83:26  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./app/(web)/components/MomentsStrip.jsx
+107:9  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+170:17  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./app/(web)/components/Notification.jsx
+97:21  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./app/(web)/components/ProjectsActivities.jsx
+94:19  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./app/(web)/components/StatsCardGrid.jsx
+129:9  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./app/(web)/components/VideoGallery.jsx
+105:25  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./app/(web)/members/MembersGrid.jsx
+159:30  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./app/(web)/StatsCard/page.jsx
+414:21  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/basic-features/eslint#disabling-rules
+   Collecting page data ...
+   Generating static pages (0/51) ...
+   Generating static pages (12/51) 
+   Generating static pages (25/51) 
+[layout] getBg failed: fetch failed
+Unable to load office data: fetch failed
+[layout] getBg failed: fetch failed
+Error: fetch failed
+Error: fetch failed
+Error: fetch failed
+Error: fetch failed
+[layout] getBg failed: fetch failed
+notification undefined
+[layout] getBg failed: fetch failed
+Error: fetch failed
+[layout] getBg failed: fetch failed
+[officeData] error: fetch failed
+[layout] getBg failed: fetch failed
+Unable to load office data: fetch failed
+[layout] getBg failed: fetch failed
+Error: fetch failed
+[layout] getBg failed: fetch failed
+Unable to load office data: fetch failed
+[story-video] error: fetch failed
+[gallery] services: undefined
+[gallery] first item: undefined
+[gallery] first src: /gallery/1.jpg
+Error: fetch failed
+[layout] getBg failed: fetch failed
+Unable to load office data: fetch failed
+[pradhan-speech] error: fetch failed
+[layout] getBg failed: fetch failed
+Error: fetch failed
+[layout] getBg failed: fetch failed
+Unable to load office data: fetch failed
+[layout] getBg failed: fetch failed
+[layout] getBg failed: fetch failed
+Unable to load office data: fetch failed
+Unable to load office data: fetch failed
+Unable to load office data: fetch failed
+Unable to load office data: fetch failed
+FAQ Error: fetch failed
+[layout] getBg failed: fetch failed
+Unable to load office data: fetch failed
+[layout] getBg failed: fetch failed
+Unable to load office data: fetch failed
+[layout] getBg failed: fetch failed
+Unable to load office data: fetch failed
+Unable to load office data: fetch failed
+[layout] getBg failed: fetch failed
+Unable to load office data: fetch failed
+Error: fetch failed
+Unable to load office data: fetch failed
+[layout] getBg failed: fetch failed
+notification undefined
+[gallery] services: undefined
+[officeData] error: fetch failed
+[gallery] first item: undefined
+[gallery] first src: /gallery/1.jpg
+Unable to load office data: fetch failed
+Unable to load office data: fetch failed
+[story-video] error: fetch failed
+[layout] getBg failed: fetch failed
+Unable to load office data: fetch failed
+Unable to load office data: fetch failed
+[layout] getBg failed: fetch failed
+Error: fetch failed
+Error: fetch failed
+Unable to load office data: fetch failed
+[layout] getBg failed: fetch failed
+[pradhan-speech] error: fetch failed
+Unable to load office data: fetch failed
+Unable to load office data: fetch failed
+Error: fetch failed
+[layout] getBg failed: fetch failed
+Error: Dynamic server usage: no-store fetch https://office-backend.amptechnology.in/api/public/officeData /project
+Error: Dynamic server usage: no-store fetch https://office-backend.amptechnology.in/api/public/officeData /project
+[panchayat] office data failed: fetch failed
+[layout] getBg failed: fetch failed
+Error: fetch failed
+Error: fetch failed
+Unable to load office data: fetch failed
+[layout] getBg failed: fetch failed
+Unable to load office data: fetch failed
+[layout] getBg failed: fetch failed
+FAQ Error: fetch failed
+   Generating static pages (38/51) 
+Unable to load office data: fetch failed
+[layout] getBg failed: fetch failed
+[layout] getBg failed: fetch failed
+Error: fetch failed
+[layout] getBg failed: fetch failed
+Unable to load office data: fetch failed
+Error fetching project data: [TypeError: fetch failed] {
+  [cause]: Error [ERR_TLS_CERT_ALTNAME_INVALID]: Hostname/IP does not match certificate's altnames: Host: office-backend.amptechnology.in. is not in the cert's altnames: DNS:admin.saathi.amptechnology.in
+      at Object.checkServerIdentity (node:tls:461:12)
+      at TLSSocket.onConnectSecure (node:internal/tls/wrap:1754:27)
+      at TLSSocket.emit (node:events:509:28)
+      at TLSSocket._finishInit (node:internal/tls/wrap:1185:8)
+      at ssl.onhandshakedone (node:internal/tls/wrap:966:12) {
+    code: 'ERR_TLS_CERT_ALTNAME_INVALID',
+    reason: "Host: office-backend.amptechnology.in. is not in the cert's altnames: DNS:admin.saathi.amptechnology.in",
+    host: 'office-backend.amptechnology.in',
+    cert: {
+      subject: [Object: null prototype],
+      issuer: [Object: null prototype],
+      subjectaltname: 'DNS:admin.saathi.amptechnology.in',
+      infoAccess: [Object: null prototype],
+      ca: false,
+      modulus: undefined,
+      exponent: undefined,
+      pubkey: <Buffer 04 f5 05 6e 38 52 90 3d 1b 8e 2b 4e 17 0a 4d e5 cd 69 9d fd 19 6d eb e9 72 c7 32 ff 6b c2 f2 a6 67 72 77 17 27 57 4c 8c 7e 36 a6 c7 c2 d8 94 bf e7 04 ... 15 more bytes>,
+      bits: 256,
+      valid_from: 'Nov 16 02:02:08 2026 GMT',
+      valid_to: 'Feb 14 02:02:07 2027 GMT',
+      fingerprint: '0C:FA:17:40:C9:26:B2:94:04:75:5A:8E:C1:05:DB:40:A4:0A:9A:25',
+      fingerprint256: '63:53:C3:FE:F2:9E:EF:5B:1D:57:BA:1F:F0:43:B4:A7:4D:AC:86:A2:3F:13:D1:6E:09:DA:D4:13:FF:61:32:9F',
+      fingerprint512: 'BD:BC:97:89:98:38:B5:4B:51:D4:57:2C:36:57:21:09:D7:39:8F:5B:F7:F0:DD:A9:BD:E7:67:14:29:C9:6C:48:0F:52:A7:C2:6B:D9:38:8C:71:91:08:92:16:78:3C:CA:F3:99:4C:CE:9B:F1:07:C2:24:6C:92:44:E4:2A:83:A1',
+      ext_key_usage: [Array],
+      serialNumber: '0584447204B2159047F32C8F8D8F5CCDCF54',
+      raw: <Buffer 30 82 03 a7 30 82 03 2e a0 03 02 01 02 02 12 05 84 44 72 04 b2 15 90 47 f3 2c 8f 8d 8f 5c cd cf 54 30 0a 06 08 2a 86 48 ce 3d 04 03 03 30 33 31 0b 30 ... 889 more bytes>,
+      asn1Curve: 'prime256v1',
+      nistCurve: 'P-256',
+      issuerCertificate: [Object]
+    }
+  }
+}
+Unable to load office data: fetch failed
+[layout] getBg failed: fetch failed
+Error: fetch failed
+Unable to load office data: fetch failed
+Unable to load office data: fetch failed
+Unable to load office data: fetch failed
+Unable to load office data: fetch failed
+Error: fetch failed
+Unable to load office data: fetch failed
+[layout] getBg failed: fetch failed
+Unable to load office data: fetch failed
+[layout] getBg failed: fetch failed
+Unable to load office data: fetch failed
+[layout] getBg failed: fetch failed
+[layout] getBg failed: fetch failed
+Error: fetch failed
+Unable to load office data: fetch failed
+Unable to load office data: fetch failed
+Unable to load office data: fetch failed
+Error fetching project data: [TypeError: fetch failed] {
+  [cause]: Error [ERR_TLS_CERT_ALTNAME_INVALID]: Hostname/IP does not match certificate's altnames: Host: office-backend.amptechnology.in. is not in the cert's altnames: DNS:admin.saathi.amptechnology.in
+      at Object.checkServerIdentity (node:tls:461:12)
+      at TLSSocket.onConnectSecure (node:internal/tls/wrap:1754:27)
+      at TLSSocket.emit (node:events:509:28)
+      at TLSSocket._finishInit (node:internal/tls/wrap:1185:8)
+      at ssl.onhandshakedone (node:internal/tls/wrap:966:12) {
+    code: 'ERR_TLS_CERT_ALTNAME_INVALID',
+    reason: "Host: office-backend.amptechnology.in. is not in the cert's altnames: DNS:admin.saathi.amptechnology.in",
+    host: 'office-backend.amptechnology.in',
+    cert: {
+      subject: [Object: null prototype],
+      issuer: [Object: null prototype],
+      subjectaltname: 'DNS:admin.saathi.amptechnology.in',
+      infoAccess: [Object: null prototype],
+      ca: false,
+      modulus: undefined,
+      exponent: undefined,
+      pubkey: <Buffer 04 f5 05 6e 38 52 90 3d 1b 8e 2b 4e 17 0a 4d e5 cd 69 9d fd 19 6d eb e9 72 c7 32 ff 6b c2 f2 a6 67 72 77 17 27 57 4c 8c 7e 36 a6 c7 c2 d8 94 bf e7 04 ... 15 more bytes>,
+      bits: 256,
+      valid_from: 'Nov 16 02:02:08 2026 GMT',
+      valid_to: 'Feb 14 02:02:07 2027 GMT',
+      fingerprint: '0C:FA:17:40:C9:26:B2:94:04:75:5A:8E:C1:05:DB:40:A4:0A:9A:25',
+      fingerprint256: '63:53:C3:FE:F2:9E:EF:5B:1D:57:BA:1F:F0:43:B4:A7:4D:AC:86:A2:3F:13:D1:6E:09:DA:D4:13:FF:61:32:9F',
+      fingerprint512: 'BD:BC:97:89:98:38:B5:4B:51:D4:57:2C:36:57:21:09:D7:39:8F:5B:F7:F0:DD:A9:BD:E7:67:14:29:C9:6C:48:0F:52:A7:C2:6B:D9:38:8C:71:91:08:92:16:78:3C:CA:F3:99:4C:CE:9B:F1:07:C2:24:6C:92:44:E4:2A:83:A1',
+      ext_key_usage: [Array],
+      serialNumber: '0584447204B2159047F32C8F8D8F5CCDCF54',
+      raw: <Buffer 30 82 03 a7 30 82 03 2e a0 03 02 01 02 02 12 05 84 44 72 04 b2 15 90 47 f3 2c 8f 8d 8f 5c cd cf 54 30 0a 06 08 2a 86 48 ce 3d 04 03 03 30 33 31 0b 30 ... 889 more bytes>,
+      asn1Curve: 'prime256v1',
+      nistCurve: 'P-256',
+      issuerCertificate: [Object]
+    }
+  }
+}
+[layout] getBg failed: fetch failed
+Unable to load office data: fetch failed
+[layout] getBg failed: fetch failed
+Error: fetch failed
+Unable to load office data: fetch failed
+Error fetching project data: [TypeError: fetch failed] {
+  [cause]: Error [ERR_TLS_CERT_ALTNAME_INVALID]: Hostname/IP does not match certificate's altnames: Host: office-backend.amptechnology.in. is not in the cert's altnames: DNS:admin.saathi.amptechnology.in
+      at Object.checkServerIdentity (node:tls:461:12)
+      at TLSSocket.onConnectSecure (node:internal/tls/wrap:1754:27)
+      at TLSSocket.emit (node:events:509:28)
+      at TLSSocket._finishInit (node:internal/tls/wrap:1185:8)
+      at ssl.onhandshakedone (node:internal/tls/wrap:966:12) {
+    code: 'ERR_TLS_CERT_ALTNAME_INVALID',
+    reason: "Host: office-backend.amptechnology.in. is not in the cert's altnames: DNS:admin.saathi.amptechnology.in",
+    host: 'office-backend.amptechnology.in',
+    cert: {
+      subject: [Object: null prototype],
+      issuer: [Object: null prototype],
+      subjectaltname: 'DNS:admin.saathi.amptechnology.in',
+      infoAccess: [Object: null prototype],
+      ca: false,
+      modulus: undefined,
+      exponent: undefined,
+      pubkey: <Buffer 04 f5 05 6e 38 52 90 3d 1b 8e 2b 4e 17 0a 4d e5 cd 69 9d fd 19 6d eb e9 72 c7 32 ff 6b c2 f2 a6 67 72 77 17 27 57 4c 8c 7e 36 a6 c7 c2 d8 94 bf e7 04 ... 15 more bytes>,
+      bits: 256,
+      valid_from: 'Nov 16 02:02:08 2026 GMT',
+      valid_to: 'Feb 14 02:02:07 2027 GMT',
+      fingerprint: '0C:FA:17:40:C9:26:B2:94:04:75:5A:8E:C1:05:DB:40:A4:0A:9A:25',
+      fingerprint256: '63:53:C3:FE:F2:9E:EF:5B:1D:57:BA:1F:F0:43:B4:A7:4D:AC:86:A2:3F:13:D1:6E:09:DA:D4:13:FF:61:32:9F',
+      fingerprint512: 'BD:BC:97:89:98:38:B5:4B:51:D4:57:2C:36:57:21:09:D7:39:8F:5B:F7:F0:DD:A9:BD:E7:67:14:29:C9:6C:48:0F:52:A7:C2:6B:D9:38:8C:71:91:08:92:16:78:3C:CA:F3:99:4C:CE:9B:F1:07:C2:24:6C:92:44:E4:2A:83:A1',
+      ext_key_usage: [Array],
+      serialNumber: '0584447204B2159047F32C8F8D8F5CCDCF54',
+      raw: <Buffer 30 82 03 a7 30 82 03 2e a0 03 02 01 02 02 12 05 84 44 72 04 b2 15 90 47 f3 2c 8f 8d 8f 5c cd cf 54 30 0a 06 08 2a 86 48 ce 3d 04 03 03 30 33 31 0b 30 ... 889 more bytes>,
+      asn1Curve: 'prime256v1',
+      nistCurve: 'P-256',
+      issuerCertificate: [Object]
+    }
+  }
+}
+Error: fetch failed
+[layout] getBg failed: fetch failed
+[officeData] error: fetch failed
+Error: fetch failed
+Error: fetch failed
+Error: fetch failed
+[panchayat] office data failed: fetch failed
+Error: fetch failed
+Error: fetch failed
+[gallery] services: undefined
+[gallery] first item: undefined
+[gallery] first src: /gallery/1.jpg
+notification undefined
+Error: fetch failed
+[panchayat] office data failed: fetch failed
+Error: fetch failed
+[officeData] error: fetch failed
+Error: fetch failed
+Error: fetch failed
+Error: fetch failed
+Error: fetch failed
+Error: fetch failed
+Error fetching project data: [TypeError: fetch failed] {
+  [cause]: Error [ERR_TLS_CERT_ALTNAME_INVALID]: Hostname/IP does not match certificate's altnames: Host: office-backend.amptechnology.in. is not in the cert's altnames: DNS:admin.saathi.amptechnology.in
+      at Object.checkServerIdentity (node:tls:461:12)
+      at TLSSocket.onConnectSecure (node:internal/tls/wrap:1754:27)
+      at TLSSocket.emit (node:events:509:28)
+      at TLSSocket._finishInit (node:internal/tls/wrap:1185:8)
+      at ssl.onhandshakedone (node:internal/tls/wrap:966:12) {
+    code: 'ERR_TLS_CERT_ALTNAME_INVALID',
+    reason: "Host: office-backend.amptechnology.in. is not in the cert's altnames: DNS:admin.saathi.amptechnology.in",
+    host: 'office-backend.amptechnology.in',
+    cert: {
+notification undefined
+[gallery] services: undefined
+[gallery] first item: undefined
+[gallery] first src: /gallery/1.jpg
+      subject: [Object: null prototype],
+      issuer: [Object: null prototype],
+      subjectaltname: 'DNS:admin.saathi.amptechnology.in',
+      infoAccess: [Object: null prototype],
+      ca: false,
+      modulus: undefined,
+      exponent: undefined,
+      pubkey: <Buffer 04 f5 05 6e 38 52 90 3d 1b 8e 2b 4e 17 0a 4d e5 cd 69 9d fd 19 6d eb e9 72 c7 32 ff 6b c2 f2 a6 67 72 77 17 27 57 4c 8c 7e 36 a6 c7 c2 d8 94 bf e7 04 ... 15 more bytes>,
+      bits: 256,
+      valid_from: 'Nov 16 02:02:08 2026 GMT',
+      valid_to: 'Feb 14 02:02:07 2027 GMT',
+      fingerprint: '0C:FA:17:40:C9:26:B2:94:04:75:5A:8E:C1:05:DB:40:A4:0A:9A:25',
+      fingerprint256: '63:53:C3:FE:F2:9E:EF:5B:1D:57:BA:1F:F0:43:B4:A7:4D:AC:86:A2:3F:13:D1:6E:09:DA:D4:13:FF:61:32:9F',
+      fingerprint512: 'BD:BC:97:89:98:38:B5:4B:51:D4:57:2C:36:57:21:09:D7:39:8F:5B:F7:F0:DD:A9:BD:E7:67:14:29:C9:6C:48:0F:52:A7:C2:6B:D9:38:8C:71:91:08:92:16:78:3C:CA:F3:99:4C:CE:9B:F1:07:C2:24:6C:92:44:E4:2A:83:A1',
+      ext_key_usage: [Array],
+      serialNumber: '0584447204B2159047F32C8F8D8F5CCDCF54',
+      raw: <Buffer 30 82 03 a7 30 82 03 2e a0 03 02 01 02 02 12 05 84 44 72 04 b2 15 90 47 f3 2c 8f 8d 8f 5c cd cf 54 30 0a 06 08 2a 86 48 ce 3d 04 03 03 30 33 31 0b 30 ... 889 more bytes>,
+      asn1Curve: 'prime256v1',
+      nistCurve: 'P-256',
+      issuerCertificate: [Object]
+    }
+  }
+}
+Unable to load office data: fetch failed
+[pradhan-speech] error: fetch failed
+[layout] getBg failed: fetch failed
+FAQ Error: fetch failed
+[layout] getBg failed: fetch failed
+[layout] getBg failed: fetch failed
+[layout] getBg failed: fetch failed
+[pradhan-speech] error: fetch failed
+FAQ Error: fetch failed
+[layout] getBg failed: fetch failed
+[pradhan-speech] error: fetch failed
+[panchayat] office data failed: fetch failed
+Unable to load office data: fetch failed
+Unable to load office data: fetch failed
+[layout] getBg failed: fetch failed
+[pradhan-speech] error: fetch failed
+Unable to load office data: fetch failed
+[layout] getBg failed: fetch failed
+Unable to load office data: fetch failed
+[layout] getBg failed: fetch failed
+ ✓ Generating static pages (51/51)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                              Size     First Load JS
+┌ ƒ /                                    18.1 kB         225 kB
+├ ○ /_not-found                          876 B          88.5 kB
+├ ƒ /About                               2.81 kB         146 kB
+├ ƒ /Ads                                 1.58 kB         108 kB
+├ ƒ /contact                             864 B           100 kB
+├ ○ /dashboard                           514 B          88.1 kB
+├ ○ /dashboard/aboutus                   1.75 kB         121 kB
+├ ○ /dashboard/activity                  1.88 kB         121 kB
+├ ○ /dashboard/addcategoryform           1.26 kB         120 kB
+├ ○ /dashboard/addrecipentform           1.01 kB        88.6 kB
+├ ○ /dashboard/adverstisement            1.92 kB         126 kB
+├ ○ /dashboard/banner                    1.75 kB         121 kB
+├ ○ /dashboard/contactus                 1.32 kB         130 kB
+├ ○ /dashboard/counters                  1.33 kB         120 kB
+├ ○ /dashboard/faq                       1.36 kB         121 kB
+├ ○ /dashboard/founder                   2.12 kB         121 kB
+├ ○ /dashboard/galleryform               1.84 kB         121 kB
+├ ○ /dashboard/grievance                 1.39 kB         130 kB
+├ ○ /dashboard/members                   1.73 kB         121 kB
+├ ○ /dashboard/notice                    1.94 kB         121 kB
+├ ○ /dashboard/offices                   2.01 kB         115 kB
+├ ○ /dashboard/sendsms                   2.04 kB         104 kB
+├ ○ /dashboard/serviceform               1.42 kB         121 kB
+├ ○ /dashboard/sociallink                888 B           120 kB
+├ ○ /dashboard/staffadd                  2.31 kB         121 kB
+├ ○ /dashboard/story_video               1.73 kB         121 kB
+├ ○ /dashboard/useful-links              1.37 kB         121 kB
+├ ○ /dashboard/usermasterpage            1.01 kB        88.6 kB
+├ ○ /dashboard/video_banner              1.47 kB         126 kB
+├ ○ /dashboard/video_gallery             1.34 kB         121 kB
+├ ƒ /Desk                                2.63 kB         102 kB
+├ ƒ /faq                                 3.84 kB         103 kB
+├ ƒ /founder                             2.51 kB        90.1 kB
+├ ƒ /gallery                             2.73 kB         131 kB
+├ ƒ /grievance                           1.72 kB         121 kB
+├ ƒ /Hero                                224 B           109 kB
+├ ƒ /impact                              2.51 kB        90.1 kB
+├ ƒ /login                               2.43 kB         129 kB
+├ ƒ /members                             2.29 kB        89.9 kB
+├ ƒ /notices                             3.34 kB        97.7 kB
+├ ƒ /Notificatons                        7.18 kB         117 kB
+├ ƒ /project                             2.64 kB         107 kB
+├ ƒ /service                             2.19 kB         133 kB
+├ ƒ /StatsCard                           194 B           100 kB
+├ ƒ /StoryVideo                          145 B          87.7 kB
+├ ƒ /Team                                1.6 kB          144 kB
+├ ƒ /Tender                              145 B          87.7 kB
+├ ƒ /videos                              1.52 kB         103 kB
+└ ƒ /WhatWeDo                            176 B          93.1 kB
++ First Load JS shared by all            87.6 kB
+  ├ chunks/7023-d02eda644bed6e33.js      31.5 kB
+  ├ chunks/fd9d1056-543083a0a51da0f2.js  53.6 kB
+  └ other shared chunks (total)          2.5 kB
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

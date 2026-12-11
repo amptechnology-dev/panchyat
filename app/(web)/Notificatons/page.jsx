@@ -75,8 +75,10 @@ async function getCountData() {
 }
 
 export default async function Notice() {
-  const notices = await getNoticeData();
-  const count = await getCountData();
+  const [notices, count] = await Promise.all([
+    getNoticeData(),
+    getCountData(),
+  ]);
   const noticeItems = notices?.data?.data || [];
 
   if (!noticeItems.length) {

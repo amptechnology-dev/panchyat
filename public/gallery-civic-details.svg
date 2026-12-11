@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="800" viewBox="0 0 1440 800" fill="none">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="740" x2="1440" y2="610" gradientUnits="userSpaceOnUse"><stop stop-color="#FFBF66" stop-opacity=".03"/><stop offset=".65" stop-color="#FFC773" stop-opacity=".21"/><stop offset="1" stop-color="#FFE0A3" stop-opacity=".06"/></linearGradient>
+    <g id="spoke"><path d="M0-13V-69"/></g>
+    <g id="window"><path d="M0 0H12V18H0Z"/></g>
+  </defs>
+  <!-- A quiet 24-spoke civic wheel, kept to the open space beside the heading. -->
+  <g transform="translate(790 135)" stroke="#FFDEAA" stroke-opacity=".17" stroke-width="1.4">
+    <circle r="76"/><circle r="70"/><circle r="13"/>
+    <use href="#spoke"/><use href="#spoke" transform="rotate(15)"/><use href="#spoke" transform="rotate(30)"/><use href="#spoke" transform="rotate(45)"/><use href="#spoke" transform="rotate(60)"/><use href="#spoke" transform="rotate(75)"/><use href="#spoke" transform="rotate(90)"/><use href="#spoke" transform="rotate(105)"/><use href="#spoke" transform="rotate(120)"/><use href="#spoke" transform="rotate(135)"/><use href="#spoke" transform="rotate(150)"/><use href="#spoke" transform="rotate(165)"/><use href="#spoke" transform="rotate(180)"/><use href="#spoke" transform="rotate(195)"/><use href="#spoke" transform="rotate(210)"/><use href="#spoke" transform="rotate(225)"/><use href="#spoke" transform="rotate(240)"/><use href="#spoke" transform="rotate(255)"/><use href="#spoke" transform="rotate(270)"/><use href="#spoke" transform="rotate(285)"/><use href="#spoke" transform="rotate(300)"/><use href="#spoke" transform="rotate(315)"/><use href="#spoke" transform="rotate(330)"/><use href="#spoke" transform="rotate(345)"/>
+    <path d="M-92 0A92 92 0 0 1 65-65M92 0A92 92 0 0 1-65 65" stroke-opacity=".5"/>
+  </g>
+  <!-- Public records, citizen services and infrastructure medallions. -->
+  <g stroke="#FFDEAA" stroke-opacity=".24" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="995" cy="58" r="25"/><path d="M986 43H999L1005 49V72H985V43M998 43V50H1005M990 56H1000M990 62H1000M990 67H997"/>
+    <circle cx="1080" cy="58" r="25"/><path d="M1065 71V62H1095V71M1071 62V54H1089V62M1080 54V44M1076 48H1084M1070 67H1075M1085 67H1090"/>
+    <circle cx="1165" cy="58" r="25"/><path d="M1150 70V48M1180 70V48M1150 53Q1165 72 1180 53M1147 70H1183M1157 63V70M1165 66V70M1173 63V70"/>
+    <path d="M1020 58H1055M1105 58H1140" stroke-dasharray="2 5"/>
+  </g>
+  <!-- Low skyline: school, health centre, solar-powered public infrastructure. -->
+  <g stroke="#FFDDAA" stroke-opacity=".22" stroke-width="1.4" stroke-linejoin="round">
+    <path d="M630 754H1396M670 754V698H790V754M660 698H800M700 698V682H760V698M724 754V729H737V754"/>
+    <use href="#window" x="683" y="711"/><use href="#window" x="713" y="705"/><use href="#window" x="743" y="705"/><use href="#window" x="773" y="711"/>
+    <path d="M828 754V704H940V754M842 704V685H926V704M878 691V699M874 695H882M867 754V728H900V754"/>
+    <use href="#window" x="840" y="716"/><use href="#window" x="916" y="716"/>
+    <path d="M974 754V721H1090V754M986 721L996 697H1078L1068 721ZM1001 697L991 721M1026 697L1016 721M1052 697L1042 721M991 709H1073M1028 721V754M1132 754V670M1125 670H1172Q1185 670 1185 684H1173M1230 754V703H1302V754M1222 703H1310M1245 714H1257V729H1245ZM1275 714H1287V729H1275Z"/>
+    <path d="M1336 754V728M1336 739C1305 730 1320 705 1336 716C1356 693 1370 727 1336 739"/>
+  </g>
+  <path d="M0 772C340 635 605 854 1010 734C1190 681 1320 624 1440 650V800H0Z" fill="url(#gold)"/>
+  <path d="M0 778C340 641 605 860 1010 740C1190 687 1320 630 1440 656M0 788C340 651 605 870 1010 750C1190 697 1320 640 1440 666" stroke="#FFDDAA" stroke-opacity=".18"/>
+</svg>

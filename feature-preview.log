@@ -1,0 +1,60 @@
+
+> govermentapp@0.1.0 start
+> next start --port 3002
+
+  ▲ Next.js 14.2.3
+  - Local:        http://localhost:3002
+
+ ✓ Starting...
+ ✓ Ready in 307ms
+Error fetching project data: [TypeError: fetch failed] {
+  [cause]: Error [ERR_TLS_CERT_ALTNAME_INVALID]: Hostname/IP does not match certificate's altnames: Host: office-backend.amptechnology.in. is not in the cert's altnames: DNS:admin.saathi.amptechnology.in
+      at Object.checkServerIdentity (node:tls:461:12)
+      at TLSSocket.onConnectSecure (node:internal/tls/wrap:1754:27)
+      at TLSSocket.emit (node:events:509:28)
+      at TLSSocket._finishInit (node:internal/tls/wrap:1185:8)
+      at ssl.onhandshakedone (node:internal/tls/wrap:966:12) {
+    code: 'ERR_TLS_CERT_ALTNAME_INVALID',
+    reason: "Host: office-backend.amptechnology.in. is not in the cert's altnames: DNS:admin.saathi.amptechnology.in",
+    host: 'office-backend.amptechnology.in',
+    cert: {
+      subject: [Object: null prototype],
+      issuer: [Object: null prototype],
+      subjectaltname: 'DNS:admin.saathi.amptechnology.in',
+      infoAccess: [Object: null prototype],
+      ca: false,
+      modulus: undefined,
+      exponent: undefined,
+      pubkey: <Buffer 04 f5 05 6e 38 52 90 3d 1b 8e 2b 4e 17 0a 4d e5 cd 69 9d fd 19 6d eb e9 72 c7 32 ff 6b c2 f2 a6 67 72 77 17 27 57 4c 8c 7e 36 a6 c7 c2 d8 94 bf e7 04 ... 15 more bytes>,
+      bits: 256,
+      valid_from: 'Nov 16 02:02:08 2026 GMT',
+      valid_to: 'Feb 14 02:02:07 2027 GMT',
+      fingerprint: '0C:FA:17:40:C9:26:B2:94:04:75:5A:8E:C1:05:DB:40:A4:0A:9A:25',
+      fingerprint256: '63:53:C3:FE:F2:9E:EF:5B:1D:57:BA:1F:F0:43:B4:A7:4D:AC:86:A2:3F:13:D1:6E:09:DA:D4:13:FF:61:32:9F',
+      fingerprint512: 'BD:BC:97:89:98:38:B5:4B:51:D4:57:2C:36:57:21:09:D7:39:8F:5B:F7:F0:DD:A9:BD:E7:67:14:29:C9:6C:48:0F:52:A7:C2:6B:D9:38:8C:71:91:08:92:16:78:3C:CA:F3:99:4C:CE:9B:F1:07:C2:24:6C:92:44:E4:2A:83:A1',
+      ext_key_usage: [Array],
+      serialNumber: '0584447204B2159047F32C8F8D8F5CCDCF54',
+      raw: <Buffer 30 82 03 a7 30 82 03 2e a0 03 02 01 02 02 12 05 84 44 72 04 b2 15 90 47 f3 2c 8f 8d 8f 5c cd cf 54 30 0a 06 08 2a 86 48 ce 3d 04 03 03 30 33 31 0b 30 ... 889 more bytes>,
+      asn1Curve: 'prime256v1',
+      nistCurve: 'P-256',
+      issuerCertificate: [Object]
+    }
+  }
+}
+[layout] getBg failed: fetch failed
+Error: fetch failed
+Unable to load office data: fetch failed
+[officeData] error: fetch failed
+[panchayat] office data failed: fetch failed
+Error: fetch failed
+Error: fetch failed
+Error: fetch failed
+Error: fetch failed
+Error: fetch failed
+Error: fetch failed
+notification undefined
+[gallery] services: undefined
+[gallery] first item: undefined
+[gallery] first src: /gallery/1.jpg
+FAQ Error: fetch failed
+[pradhan-speech] error: fetch failed

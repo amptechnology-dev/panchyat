@@ -195,11 +195,11 @@ export default function Faq({ faqData = [] }) {
 
       <style>{`
         .fq-page {
-          --fq-navy: #192f59;
-          --fq-blue: #2f6fed;
-          --fq-soft: #f4f7fc;
-          --fq-line: #e3e9f3;
-          --fq-text: #3d4a63;
+          --fq-navy: #64152a;
+          --fq-blue: #b94b18;
+          --fq-soft: #fff9ed;
+          --fq-line: #fff0cc;
+          --fq-text: #800020;
           background: var(--fq-soft);
           color: var(--fq-text);
         }
@@ -217,8 +217,8 @@ export default function Faq({ faqData = [] }) {
           color: #fff;
           background:
             radial-gradient(circle at 15% 20%, rgba(255,255,255,0.12), transparent 40%),
-            radial-gradient(circle at 85% 80%, rgba(47,111,237,0.35), transparent 45%),
-            linear-gradient(135deg, #192f59 0%, #1f4a8f 100%);
+            radial-gradient(circle at 85% 80%, rgba(185, 75, 24,0.35), transparent 45%),
+            linear-gradient(135deg, #64152a 0%, #800020 100%);
         }
 
         .fq-badge {
@@ -260,8 +260,8 @@ export default function Faq({ faqData = [] }) {
           height: 58px;
           border-radius: 999px;
           background: #fff;
-          color: #6b7a99;
-          box-shadow: 0 18px 40px rgba(8, 22, 54, 0.28);
+          color: #b94b18;
+          box-shadow: 0 18px 40px rgba(59, 16, 27, 0.28);
         }
 
         .fq-search input {
@@ -304,7 +304,7 @@ export default function Faq({ faqData = [] }) {
           border-radius: 26px;
           background: #fff;
           border: 1px solid var(--fq-line);
-          box-shadow: 0 20px 48px rgba(25, 47, 89, 0.1);
+          box-shadow: 0 20px 48px rgba(100, 21, 42, 0.1);
         }
 
         .fq-image {
@@ -324,18 +324,18 @@ export default function Faq({ faqData = [] }) {
           border-radius: 20px;
           background: #fff;
           border: 1px solid var(--fq-line);
-          box-shadow: 0 8px 22px rgba(25, 47, 89, 0.06);
+          box-shadow: 0 8px 22px rgba(100, 21, 42, 0.06);
           transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
         }
 
         .fq-item:hover {
           transform: translateY(-2px);
-          box-shadow: 0 14px 30px rgba(25, 47, 89, 0.1);
+          box-shadow: 0 14px 30px rgba(100, 21, 42, 0.1);
         }
 
         .fq-item.is-open {
           border-color: var(--fq-blue);
-          box-shadow: 0 16px 36px rgba(47, 111, 237, 0.16);
+          box-shadow: 0 16px 36px rgba(185, 75, 24, 0.16);
         }
 
         .fq-q {
@@ -352,7 +352,7 @@ export default function Faq({ faqData = [] }) {
         }
 
         .fq-q:focus-visible {
-          outline: 3px solid rgba(47, 111, 237, 0.45);
+          outline: 3px solid rgba(185, 75, 24, 0.45);
           outline-offset: 2px;
         }
 
@@ -363,7 +363,7 @@ export default function Faq({ faqData = [] }) {
           display: grid;
           place-items: center;
           border-radius: 12px;
-          background: #eaf0ff;
+          background: #fff9ed;
           color: var(--fq-blue);
           font-size: 0.86rem;
           font-weight: 800;
@@ -389,7 +389,7 @@ export default function Faq({ faqData = [] }) {
           width: 32px;
           height: 32px;
           border-radius: 50%;
-          background: #eef2fa;
+          background: #fff9ed;
           transition: background 0.25s ease, transform 0.3s ease;
         }
 
@@ -464,7 +464,7 @@ export default function Faq({ faqData = [] }) {
           display: grid;
           place-items: center;
           border-radius: 50%;
-          background: #eaf0ff;
+          background: #fff9ed;
           color: var(--fq-blue);
           font-size: 1.8rem;
           font-weight: 800;
@@ -503,8 +503,8 @@ export default function Faq({ faqData = [] }) {
           padding: 26px 30px;
           border-radius: 24px;
           color: #fff;
-          background: linear-gradient(135deg, #192f59 0%, #2f6fed 100%);
-          box-shadow: 0 20px 44px rgba(25, 47, 89, 0.22);
+          background: linear-gradient(135deg, #64152a 0%, #b94b18 100%);
+          box-shadow: 0 20px 44px rgba(100, 21, 42, 0.22);
         }
 
         .fq-cta h3 {

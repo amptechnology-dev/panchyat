@@ -1,19 +1,26 @@
 import React from "react";
 import Aboutus from "../components/About";
+
+export const dynamic = "force-dynamic";
+
 async function getAboutData() {
-  const res = await fetch(process.env.BACKLINK + "/public/about", {
-    headers: {
-      "x-api-key": process.env.API_KEY,
-      "office-id": process.env.OFFICE,
-    },
-    next: {
-        revalidate: 1000,
+  try {
+    const res = await fetch(process.env.BACKLINK + "/public/about", {
+      headers: {
+        "x-api-key": process.env.API_KEY,
+        "office-id": process.env.OFFICE,
       },
-  });
-  if (!res.ok) {
-    return res.statusText;
+      cache: "no-store",
+    });
+    if (!res.ok) {
+      console.error(`Failed to fetch about data: ${res.statusText}`);
+      return null;
+    }
+    return await res.json();
+  } catch (error) {
+    console.error("Error fetching about data:", error.message);
+    return null;
   }
-  return res.json();
 }
 async function getData() {
   try {
@@ -22,14 +29,14 @@ async function getData() {
         "x-api-key": process.env.API_KEY,
         "office-id": process.env.OFFICE,
       },
-      next: { revalidate: 1000, },
+      cache: "no-store",
     });
     if (!officeData.ok) {
       console.error(`Failed to fetch office data: ${officeData.statusText}`);
       return null;
     }
 
-    return officeData.json();
+    return await officeData.json();
   } catch (error) {
     console.error("Error:", error.message);
     return null;
@@ -37,13 +44,9 @@ async function getData() {
 }
 export default async function About({ showFullDescription = true }) {
   const data = await getAboutData();
-  if (typeof data === "string") {
-    return <div>Error: {data}</div>;
-  }
-
   const aboutData = data?.data;
   const officeData = await getData();
-  const officeName = officeData?.data.name;
+  const officeName = officeData?.data?.name;
 
   return (
     <Aboutus

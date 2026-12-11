@@ -55,8 +55,8 @@ const ProjectsActivities = ({ data = [], bgImgae = "" }) => {
       className="projects-activities"
       style={{
         backgroundImage: backgroundSrc
-          ? `linear-gradient(180deg, rgba(7, 22, 32, 0.14) 0%, rgba(7, 22, 32, 0.66) 100%), url(${backgroundSrc})`
-          : "linear-gradient(180deg, rgba(7, 22, 32, 0.14) 0%, rgba(7, 22, 32, 0.66) 100%)",
+          ? `linear-gradient(180deg, rgba(59, 16, 27, 0.14) 0%, rgba(59, 16, 27, 0.66) 100%), url(${backgroundSrc})`
+          : "linear-gradient(180deg, rgba(59, 16, 27, 0.14) 0%, rgba(59, 16, 27, 0.66) 100%)",
       }}
       aria-label="Projects and activities"
     >
@@ -122,7 +122,7 @@ const ProjectsActivities = ({ data = [], bgImgae = "" }) => {
           content: "";
           position: absolute;
           inset: 0;
-          background: linear-gradient(180deg, rgba(7, 22, 32, 0.08) 0%, rgba(7, 22, 32, 0.62) 100%);
+          background: linear-gradient(180deg, rgba(59, 16, 27, 0.08) 0%, rgba(59, 16, 27, 0.62) 100%);
           pointer-events: none;
         }
 
@@ -215,21 +215,21 @@ const ProjectsActivities = ({ data = [], bgImgae = "" }) => {
           border-radius: 22px;
           background: rgba(255, 255, 255, 0.96);
           border: 1px solid rgba(255, 255, 255, 0.2);
-          box-shadow: 0 18px 40px rgba(7, 22, 32, 0.18);
+          box-shadow: 0 18px 40px rgba(59, 16, 27, 0.18);
           backdrop-filter: blur(10px);
           transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
 
         .project-card:hover {
           transform: translateY(-5px);
-          box-shadow: 0 28px 54px rgba(7, 22, 32, 0.24);
+          box-shadow: 0 28px 54px rgba(59, 16, 27, 0.24);
         }
 
         .project-card__media {
           position: relative;
           aspect-ratio: 1 / 1;
           overflow: hidden;
-          background: #0f2230;
+          background: #3b101b;
         }
 
         .project-image {
@@ -247,7 +247,7 @@ const ProjectsActivities = ({ data = [], bgImgae = "" }) => {
         .project-card__overlay {
           position: absolute;
           inset: 0;
-          background: linear-gradient(180deg, rgba(7, 22, 32, 0.08) 0%, rgba(7, 22, 32, 0.46) 100%);
+          background: linear-gradient(180deg, rgba(59, 16, 27, 0.08) 0%, rgba(59, 16, 27, 0.46) 100%);
         }
 
         .project-card__badge {
@@ -258,7 +258,7 @@ const ProjectsActivities = ({ data = [], bgImgae = "" }) => {
           padding: 6px 10px;
           border-radius: 999px;
           background: rgba(255, 255, 255, 0.9);
-          color: #093529;
+          color: #420d20;
           font-size: 0.72rem;
           font-weight: 800;
           letter-spacing: 0.1em;
@@ -272,7 +272,7 @@ const ProjectsActivities = ({ data = [], bgImgae = "" }) => {
 
         .project-card__body h3 {
           margin: 0;
-          color: #093529;
+          color: #420d20;
           font-size: 1rem;
           font-weight: 850;
           line-height: 1.4;
@@ -288,14 +288,14 @@ const ProjectsActivities = ({ data = [], bgImgae = "" }) => {
         :global(.projects-activities .splide__arrow) {
           background: rgba(255, 255, 255, 0.95);
           border: 1px solid rgba(255, 255, 255, 0.16);
-          box-shadow: 0 12px 24px rgba(7, 22, 32, 0.16);
+          box-shadow: 0 12px 24px rgba(59, 16, 27, 0.16);
           opacity: 1;
           width: 42px;
           height: 42px;
         }
 
         :global(.projects-activities .splide__arrow svg) {
-          fill: #0b6b58;
+          fill: #800020;
         }
 
         @media (max-width: 992px) {

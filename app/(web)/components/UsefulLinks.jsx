@@ -67,7 +67,7 @@ const UsefulLinks = ({ data = [] }) => {
           overflow: hidden;
           background:
             radial-gradient(circle at top left, rgba(13, 110, 93, 0.12), transparent 30%),
-            radial-gradient(circle at bottom right, rgba(12, 60, 86, 0.12), transparent 28%),
+            radial-gradient(circle at bottom right, rgba(100, 21, 42, 0.12), transparent 28%),
             linear-gradient(180deg, #f4f8f7 0%, #eef4f2 100%);
         }
 
@@ -89,8 +89,8 @@ const UsefulLinks = ({ data = [] }) => {
           padding: 30px 24px 28px;
           border-radius: 30px;
           background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(250, 253, 252, 0.98) 100%);
-          border: 1px solid rgba(14, 63, 89, 0.08);
-          box-shadow: 0 30px 70px rgba(9, 25, 32, 0.08);
+          border: 1px solid rgba(100, 21, 42, 0.08);
+          box-shadow: 0 30px 70px rgba(59, 16, 27, 0.08);
           backdrop-filter: blur(10px);
         }
 
@@ -105,7 +105,7 @@ const UsefulLinks = ({ data = [] }) => {
           padding: 7px 12px;
           border-radius: 999px;
           background: rgba(13, 110, 93, 0.1);
-          color: #0d6e5d;
+          color: #800020;
           font-size: 0.78rem;
           font-weight: 800;
           letter-spacing: 0.12em;
@@ -114,7 +114,7 @@ const UsefulLinks = ({ data = [] }) => {
 
         .useful-links-title {
           margin: 12px 0 10px;
-          color: #102738;
+          color: #3b101b;
           font-size: clamp(1.85rem, 2.4vw, 2.6rem);
           font-weight: 900;
           letter-spacing: -0.03em;
@@ -123,7 +123,7 @@ const UsefulLinks = ({ data = [] }) => {
         .useful-links-subtitle {
           max-width: 720px;
           margin: 0 auto;
-          color: #53656d;
+          color: #800020;
           font-size: 1rem;
           line-height: 1.7;
         }
@@ -142,7 +142,7 @@ const UsefulLinks = ({ data = [] }) => {
           border-radius: 22px;
           background: linear-gradient(180deg, rgba(255, 255, 255, 1) 0%, rgba(245, 250, 248, 1) 100%);
           border: 1px solid rgba(13, 110, 93, 0.1);
-          box-shadow: 0 16px 32px rgba(9, 25, 32, 0.08);
+          box-shadow: 0 16px 32px rgba(59, 16, 27, 0.08);
           transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease, background 0.24s ease;
           min-height: 148px;
           color: inherit;
@@ -152,7 +152,7 @@ const UsefulLinks = ({ data = [] }) => {
           transform: translateY(-4px);
           border-color: rgba(13, 110, 93, 0.22);
           background: linear-gradient(180deg, rgba(255, 255, 255, 1) 0%, rgba(237, 246, 243, 1) 100%);
-          box-shadow: 0 22px 42px rgba(9, 25, 32, 0.12);
+          box-shadow: 0 22px 42px rgba(59, 16, 27, 0.12);
         }
 
         .useful-links-card__top {
@@ -169,8 +169,8 @@ const UsefulLinks = ({ data = [] }) => {
           width: 46px;
           height: 46px;
           border-radius: 14px;
-          background: linear-gradient(135deg, rgba(13, 110, 93, 0.12) 0%, rgba(12, 60, 86, 0.1) 100%);
-          color: #0b5c4b;
+          background: linear-gradient(135deg, rgba(13, 110, 93, 0.12) 0%, rgba(100, 21, 42, 0.1) 100%);
+          color: #64152a;
           font-size: 0.82rem;
           font-weight: 800;
           letter-spacing: 0.08em;
@@ -186,7 +186,7 @@ const UsefulLinks = ({ data = [] }) => {
           font-size: 1rem;
           font-weight: 800;
           line-height: 1.45;
-          color: #102738;
+          color: #3b101b;
           text-decoration: none;
         }
 
@@ -197,7 +197,7 @@ const UsefulLinks = ({ data = [] }) => {
           padding: 6px 10px;
           border-radius: 999px;
           background: rgba(13, 110, 93, 0.08);
-          color: #0d6e5d;
+          color: #800020;
           font-size: 0.76rem;
           font-weight: 800;
           letter-spacing: 0.08em;
@@ -206,7 +206,7 @@ const UsefulLinks = ({ data = [] }) => {
 
         .useful-links-card__description {
           margin: 0;
-          color: #5a6a72;
+          color: #800020;
           font-size: 0.9rem;
           line-height: 1.6;
         }
@@ -219,7 +219,7 @@ const UsefulLinks = ({ data = [] }) => {
           height: 36px;
           border-radius: 50%;
           background: rgba(13, 110, 93, 0.08);
-          color: #0d6e5d;
+          color: #800020;
           transition: transform 0.22s ease, background 0.22s ease;
         }
 

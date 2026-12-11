@@ -1,7 +1,7 @@
 "use client"
 import React, { useState, useEffect } from "react";
 
-function Page({ initialFormData }) {
+function UserMaster({ initialFormData }) {
   const [officeDetails, setOfficeDetails] = useState([
     {
       userId: 1234,
@@ -165,4 +165,6 @@ function Page({ initialFormData }) {
   );
 }
 
-export default Page;
+export default function Page() {
+  return <UserMaster />;
+}

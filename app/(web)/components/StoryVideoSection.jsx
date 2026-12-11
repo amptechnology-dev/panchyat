@@ -43,13 +43,13 @@ async function getStoryVideo() {
 
 const videoCss = `
 .vu-video {
-  --v-accent: #674d80;
-  --v-peach: #ded6e6;
-  --v-line: rgba(103, 77, 128, 0.22);
+  --v-accent: #800020;
+  --v-peach: #fff0cc;
+  --v-line: rgba(128, 0, 32, 0.22);
   --v-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   padding: 72px 20px 96px;
   color: #1a1a1a;
-  background: linear-gradient(180deg, #f7f5f9 0%, #ede9f2 100%);
+  background: linear-gradient(180deg, #f7f5f9 0%, #fff0cc 100%);
 }
 .vu-video__inner {
   max-width: 1200px;
@@ -67,12 +67,12 @@ const videoCss = `
   border-radius: 20px;
   background: rgba(255, 255, 255, 0.8);
   border: 1px solid var(--v-line);
-  box-shadow: 0 22px 44px -28px rgba(103, 77, 128, 0.6);
+  box-shadow: 0 22px 44px -28px rgba(128, 0, 32, 0.6);
   transition: transform 0.4s var(--v-ease), box-shadow 0.4s var(--v-ease);
 }
 .vu-video__frame:hover {
   transform: translateY(-4px);
-  box-shadow: 0 28px 50px -26px rgba(103, 77, 128, 0.7);
+  box-shadow: 0 28px 50px -26px rgba(128, 0, 32, 0.7);
 }
 .vu-video__ratio {
   position: relative;
@@ -80,7 +80,7 @@ const videoCss = `
   aspect-ratio: 16 / 9;
   border-radius: 14px;
   overflow: hidden;
-  background: #e6dfec;
+  background: #fff0cc;
 }
 .vu-video__ratio iframe {
   position: absolute;
@@ -97,15 +97,15 @@ const videoCss = `
   place-items: center;
   background:
     radial-gradient(circle at 20% 25%, rgba(255, 255, 255, 0.7), transparent 45%),
-    radial-gradient(circle at 85% 80%, rgba(103, 77, 128, 0.25), transparent 50%),
-    linear-gradient(135deg, #e8e2ee 0%, #d3c9de 100%);
+    radial-gradient(circle at 85% 80%, rgba(128, 0, 32, 0.25), transparent 50%),
+    linear-gradient(135deg, #fff0cc 0%, #f5d49c 100%);
 }
 .vu-video__demo::before,
 .vu-video__demo::after {
   content: "";
   position: absolute;
   border-radius: 50%;
-  border: 1px solid rgba(103, 77, 128, 0.25);
+  border: 1px solid rgba(128, 0, 32, 0.25);
 }
 .vu-video__demo::before { width: 55%; aspect-ratio: 1; }
 .vu-video__demo::after  { width: 80%; aspect-ratio: 1; opacity: 0.6; }
@@ -119,7 +119,7 @@ const videoCss = `
   place-items: center;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 0 0 10px rgba(255, 255, 255, 0.45), 0 14px 26px -10px rgba(103, 77, 128, 0.7);
+  box-shadow: 0 0 0 10px rgba(255, 255, 255, 0.45), 0 14px 26px -10px rgba(128, 0, 32, 0.7);
   transition: transform 0.35s var(--v-ease), box-shadow 0.35s var(--v-ease);
 }
 .vu-video__play::before {
@@ -131,7 +131,7 @@ const videoCss = `
 }
 .vu-video__frame:hover .vu-video__play {
   transform: scale(1.1);
-  box-shadow: 0 0 0 16px rgba(255, 255, 255, 0.4), 0 18px 30px -10px rgba(103, 77, 128, 0.8);
+  box-shadow: 0 0 0 16px rgba(255, 255, 255, 0.4), 0 18px 30px -10px rgba(128, 0, 32, 0.8);
 }
 
 .vu-video__chip {
@@ -154,7 +154,7 @@ const videoCss = `
   bottom: 12px;
   left: 12px;
   font-size: 0.72rem;
-  color: #352c3e;
+  color: #64152a;
 }
 
 .vu-video__kicker {
@@ -220,11 +220,11 @@ const videoCss = `
   border-radius: 10px;
   transition: transform 0.3s var(--v-ease), box-shadow 0.3s var(--v-ease), background 0.3s;
 }
-.vu-video__btn--solid { background: #d3c9de; border: 1px solid rgba(103, 77, 128, 0.35); }
+.vu-video__btn--solid { background: #f5d49c; border: 1px solid rgba(128, 0, 32, 0.35); }
 .vu-video__btn--solid:hover {
   transform: translateY(-2px);
-  background: #cdbdde;
-  box-shadow: 0 10px 18px -12px rgba(103, 77, 128, 0.8);
+  background: #800020;
+  box-shadow: 0 10px 18px -12px rgba(128, 0, 32, 0.8);
 }
 .vu-video__btn--outline { background: rgba(255, 255, 255, 0.6); border: 1px solid var(--v-line); }
 .vu-video__btn--outline:hover {

@@ -1,4 +1,5 @@
 import Link from "next/link";
+
 import styles from "../styles/desk.module.css";
 
 /* ---------- CONFIG ---------- */
@@ -6,6 +7,13 @@ import styles from "../styles/desk.module.css";
 const NEWS_PATH = "/public/activity";
 const NEWS_ROUTE = "/activity";
 const NOTICE_ROUTE = "/notices";
+
+// Koto din porjonto "NEW" label dekhabe
+const NEW_DAYS = 7;
+// Announcement er scroll speed: protita item er jonno koto second
+const SCROLL_SECONDS_PER_ITEM = 5;
+// Koto ta item er beshi hole auto-scroll shuru hobe
+const SCROLL_MIN_ITEMS = 4;
 
 const apiHeaders = () => ({
   "x-api-key": process.env.API_KEY,
@@ -26,6 +34,39 @@ async function fetchList(path) {
     return [];
   }
 }
+
+/* ---------- DEMO CONTENT (backend e announcement na thakle eta dekhabe) ---------- */
+// Real announcement ashle eta ar dekhabe na. Dorkar na hole DEMO_ANNOUNCEMENTS = [] kore dao.
+const daysAgo = (n) => new Date(Date.now() - n * 86400000).toISOString();
+
+const DEMO_ANNOUNCEMENTS = [
+  { title: "Gram Sabha meeting will be held on the first Saturday of next month at 11:00 AM", createdAt: daysAgo(0) },
+  { title: "Special camp for Aadhaar and Ration Card correction at the Panchayat Office", createdAt: daysAgo(1) },
+  { title: "Free health check-up and vaccination drive for children and senior citizens", createdAt: daysAgo(3) },
+  { title: "Last date for Property Tax payment with rebate has been extended", createdAt: daysAgo(6) },
+  { title: "Applications invited for Old Age Pension and Widow Pension schemes", createdAt: daysAgo(12) },
+  { title: "Village cleanliness drive (Swachh Bharat Abhiyan) – all residents are requested to join", createdAt: daysAgo(18) },
+  { title: "Water supply will remain closed on Sunday for pipeline maintenance work", createdAt: daysAgo(25) },
+];
+
+// Real notice na thakle eta dekhabe. Dorkar na hole DEMO_NOTICES = [] kore dao.
+const DEMO_NOTICES = [
+  { title: "Notice regarding revised schedule of Gram Panchayat monthly meeting", createdAt: daysAgo(0) },
+  { title: "Public notice: Draft voter list available for inspection at the Panchayat Office", createdAt: daysAgo(2) },
+  { title: "Notice for submission of documents for MGNREGA job card renewal", createdAt: daysAgo(4) },
+  { title: "Notice: Panchayat Office will remain closed on public holidays this month", createdAt: daysAgo(8) },
+  { title: "Notice regarding collection of trade license renewal fees for the current year", createdAt: daysAgo(14) },
+  { title: "Notice for beneficiaries of Awas Yojana – verification of documents", createdAt: daysAgo(20) },
+  { title: "Notice: Ward-wise survey of drinking water facilities to begin shortly", createdAt: daysAgo(27) },
+];
+
+// Real news/event na thakle eta dekhabe. Dorkar na hole DEMO_NEWS = [] kore dao.
+const DEMO_NEWS = [
+  { title: "Gram Sabha held successfully with record participation from all wards", createdAt: daysAgo(1) },
+  { title: "Free health camp organised at the Panchayat Community Hall", createdAt: daysAgo(4) },
+  { title: "Tree plantation drive: 500 saplings planted across the village", createdAt: daysAgo(9) },
+  { title: "Inauguration of the newly constructed village road and drainage project", createdAt: daysAgo(15) },
+];
 
 /* ---------- HELPERS ---------- */
 const pad = (n) => String(n).padStart(2, "0");
@@ -48,6 +89,15 @@ function getDateParts(item) {
   };
 }
 
+// NEW_DAYS er moddhe publish hole (ba backend e isNew: true thakle) "NEW" label
+function isNew(item) {
+  if (item?.isNew === true || item?.is_new === true) return true;
+  const d = new Date(getRawDate(item));
+  if (isNaN(d)) return false;
+  const age = Date.now() - d.getTime();
+  return age >= 0 && age <= NEW_DAYS * 86400000;
+}
+
 const getTitle = (item) =>
   item?.title || item?.name || item?.heading || item?.subject || "Untitled";
 const getId = (item, i) => item?.slug || item?._id || item?.id || i;
@@ -60,6 +110,7 @@ const getKind = (item) =>
 
 const isTender = (n) => /tender/.test(getKind(n));
 const isNotification = (n) => /notif/.test(getKind(n));
+const isAnnouncement = (n) => /announc/.test(getKind(n));
 
 /* ---------- SMALL PIECES ---------- */
 function Lotus({ className }) {
@@ -84,28 +135,102 @@ function Arrow() {
   );
 }
 
-// 3 tab er show/hide + active look (desk.module.css e kichu bodlate hobe na)
+// 4 tab er show/hide + active look + NEW badge + announcement auto-scroll
 const tabCss = `
 .nt-radio { position: absolute; opacity: 0; pointer-events: none; }
 .nt-panel { display: none; }
 #nt-notice:checked ~ .nt-panels .nt-panel--notice,
 #nt-notification:checked ~ .nt-panels .nt-panel--notification,
+#nt-announcement:checked ~ .nt-panels .nt-panel--announcement,
 #nt-tender:checked ~ .nt-panels .nt-panel--tender { display: block; }
 
 .nt-tablist { display: flex; flex-wrap: wrap; gap: 8px; }
 .nt-tablist label { cursor: pointer; }
 #nt-notice:checked ~ .nt-tablist label[for="nt-notice"],
 #nt-notification:checked ~ .nt-tablist label[for="nt-notification"],
+#nt-announcement:checked ~ .nt-tablist label[for="nt-announcement"],
 #nt-tender:checked ~ .nt-tablist label[for="nt-tender"] {
-  background: #cdbdde;
-  border-color: rgba(103, 77, 128, 0.45);
-  box-shadow: 0 10px 18px -12px rgba(103, 77, 128, 0.8);
+  background: #800020;
+  color: #fff !important;
+  border-color: rgba(128, 0, 32, 0.45);
+  box-shadow: 0 10px 18px -12px rgba(128, 0, 32, 0.8);
 }
 #nt-notice:focus-visible ~ .nt-tablist label[for="nt-notice"],
 #nt-notification:focus-visible ~ .nt-tablist label[for="nt-notification"],
+#nt-announcement:focus-visible ~ .nt-tablist label[for="nt-announcement"],
 #nt-tender:focus-visible ~ .nt-tablist label[for="nt-tender"] {
-  outline: 2px solid #674d80;
+  outline: 2px solid #800020;
   outline-offset: 2px;
+}
+
+/* ----- Date box text: white on green ----- */
+.nt-panel [class*="noticeDate"],
+.nt-panel [class*="noticeDate"] b,
+.nt-panel [class*="noticeDate"] small {
+  color: #fff !important;
+}
+
+/* ----- NEW badge on the selected (green) tab ----- */
+#nt-notice:checked ~ .nt-tablist label[for="nt-notice"] .nt-new,
+#nt-notification:checked ~ .nt-tablist label[for="nt-notification"] .nt-new,
+#nt-announcement:checked ~ .nt-tablist label[for="nt-announcement"] .nt-new,
+#nt-tender:checked ~ .nt-tablist label[for="nt-tender"] .nt-new {
+  background: #fff;
+  color: #d32f2f;
+  animation: none;
+}
+
+/* ----- NEW badge ----- */
+.nt-new {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 3px;
+  background: #d32f2f;
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  vertical-align: middle;
+  text-transform: uppercase;
+  white-space: nowrap;
+  animation: nt-blink 1.6s ease-in-out infinite;
+}
+@keyframes nt-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+/* ----- Announcement auto-scroll ----- */
+.nt-marquee {
+  height: 320px;
+  overflow: hidden;
+  position: relative;
+  -webkit-mask-image: linear-gradient(transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(transparent, #000 6%, #000 94%, transparent);
+}
+.nt-marquee__track {
+  animation: nt-scroll var(--nt-dur, 30s) linear infinite;
+  will-change: transform;
+}
+.nt-marquee__track > ul { margin: 0; }
+.nt-marquee:hover .nt-marquee__track,
+.nt-marquee:focus-within .nt-marquee__track {
+  animation-play-state: paused;
+}
+@keyframes nt-scroll {
+  from { transform: translateY(0); }
+  to { transform: translateY(-50%); }
+}
+.nt-marquee--static { height: auto; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+.nt-marquee--static .nt-marquee__track { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nt-new { animation: none; }
+  .nt-marquee { overflow-y: auto; -webkit-mask-image: none; mask-image: none; }
+  .nt-marquee__track { animation: none; }
+  .nt-marquee__track > ul[aria-hidden="true"] { display: none; }
 }
 `;
 
@@ -116,21 +241,40 @@ export default async function NewsAndNotices() {
     fetchList("/public/notice"),
   ]);
 
-  const news = newsData.slice(0, 4);
+  const news = (newsData.length ? newsData : DEMO_NEWS).slice(0, 4);
 
-  // Ek API (/public/notice) theke 3 type e bhag
+  // Real announcement thakle seta, na hole demo content
+  const realAnnouncements = noticeData.filter(isAnnouncement);
+  const announcements = (
+    realAnnouncements.length ? realAnnouncements : DEMO_ANNOUNCEMENTS
+  ).slice(0, 10);
+
+  // Real notice thakle seta, na hole demo content
+  const realNotices = noticeData.filter(
+    (n) => !isTender(n) && !isNotification(n) && !isAnnouncement(n)
+  );
+
+  // Ek API (/public/notice) theke 4 type e bhag
   const tabs = [
     {
       key: "notice",
       label: "Notice",
-      list: noticeData.filter((n) => !isTender(n) && !isNotification(n)).slice(0, 5),
+      list: (realNotices.length ? realNotices : DEMO_NOTICES).slice(0, 10),
       empty: "No notices right now.",
+      scroll: true,
     },
     {
       key: "notification",
       label: "Notification",
       list: noticeData.filter(isNotification).slice(0, 5),
       empty: "No notifications right now.",
+    },
+    {
+      key: "announcement",
+      label: "Announcement",
+      list: announcements,
+      empty: "No announcements right now.",
+      scroll: true,
     },
     {
       key: "tender",
@@ -153,7 +297,10 @@ export default async function NewsAndNotices() {
             {month}, {year}
           </small>
         </span>
-        <span className={styles.noticeTitle}>{getTitle(item)}</span>
+        <span className={styles.noticeTitle}>
+          {getTitle(item)}
+          {isNew(item) && <span className="nt-new">New</span>}
+        </span>
       </>
     );
 
@@ -178,7 +325,34 @@ export default async function NewsAndNotices() {
     );
   };
 
+  // Scroll tab (Notice / Announcement): list ta 2 bar render kore CSS diye seamless loop scroll
+  const renderScrollPanel = (tab) => {
+    const canScroll = tab.list.length >= SCROLL_MIN_ITEMS;
+    return (
+      <div
+        key={tab.key}
+        className={`nt-panel nt-panel--${tab.key} nt-marquee${canScroll ? "" : " nt-marquee--static"}`}
+        role="region"
+        aria-label={tab.label}
+        tabIndex={canScroll ? 0 : undefined}
+      >
+        <div
+          className="nt-marquee__track"
+          style={{ "--nt-dur": `${tab.list.length * SCROLL_SECONDS_PER_ITEM}s` }}
+        >
+          <ul className={styles.noticeList}>{tab.list.map(renderNotice)}</ul>
+          {canScroll && (
+            <ul className={styles.noticeList} aria-hidden="true">
+              {tab.list.map(renderNotice)}
+            </ul>
+          )}
+        </div>
+      </div>
+    );
+  };
+
   return (
+    <>
     <section className={styles.wrapper}>
       <style dangerouslySetInnerHTML={{ __html: tabCss }} />
       <div className={styles.grid}>
@@ -228,7 +402,7 @@ export default async function NewsAndNotices() {
           </div>
         </div>
 
-        {/* ---------- NOTICES (Notice / Notification / Tender) ---------- */}
+        {/* ---------- NOTICES (Notice / Notification / Announcement / Tender) ---------- */}
         <div className={styles.column}>
           <div className={styles.head}>
             <div className={styles.headTitle}>
@@ -261,27 +435,36 @@ export default async function NewsAndNotices() {
                   className={styles.tab}
                 >
                   {tab.label}
+                  {tab.list.some(isNew) && (
+                    <span className="nt-new" aria-label="has new items">New</span>
+                  )}
                 </label>
               ))}
             </div>
 
             <div className={`${styles.panels} nt-panels`}>
-              {tabs.map((tab) => (
-                <ul
-                  key={tab.key}
-                  className={`${styles.noticeList} nt-panel nt-panel--${tab.key}`}
-                >
-                  {tab.list.length ? (
-                    tab.list.map(renderNotice)
-                  ) : (
-                    <li className={styles.emptyState}>{tab.empty}</li>
-                  )}
-                </ul>
-              ))}
+              {tabs.map((tab) =>
+                tab.scroll ? (
+                  renderScrollPanel(tab)
+                ) : (
+                  <ul
+                    key={tab.key}
+                    className={`${styles.noticeList} nt-panel nt-panel--${tab.key}`}
+                  >
+                    {tab.list.length ? (
+                      tab.list.map(renderNotice)
+                    ) : (
+                      <li className={styles.emptyState}>{tab.empty}</li>
+                    )}
+                  </ul>
+                )
+              )}
             </div>
           </div>
         </div>
       </div>
     </section>
+    
+    </>
   );
 }

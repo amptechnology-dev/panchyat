@@ -1,0 +1,71 @@
+.field {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Bigger chakra, sitting a little lower so it is centred on the banner's visual middle */
+.target {
+  position: absolute;
+  top: 53%;
+  right: 3%;
+  width: min(35%, 620px, 74vh);
+  aspect-ratio: 1;
+  translate: 0 -50%;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* softer shared white glow behind the wheel */
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.2))
+    drop-shadow(0 0 10px rgba(255, 255, 255, 0.1));
+}
+
+@media (max-width: 700px) {
+  .canvas {
+    filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.2))
+      drop-shadow(0 0 8px rgba(255, 255, 255, 0.1));
+  }
+}
+
+.video .target {
+  top: 8%;
+  width: min(28%, 310px, 36vh);
+  translate: none;
+}
+
+@media (max-width: 700px) {
+  .target {
+    top: auto;
+    right: 50%;
+    bottom: 5%;
+    width: min(78vw, 320px);
+    translate: 50% 0;
+  }
+
+  .video .target {
+    right: 6%;
+    width: min(36vw, 175px);
+  }
+}
+
+.cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #111;
+  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 35%);
+  color: #fff;
+  font: 600 10px/1 ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: 0.14em;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}

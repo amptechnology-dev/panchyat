@@ -157,7 +157,7 @@ const TenderNotifications = ({ data, bgImgae = "", count = [] }) => {
           left: 0;
           width: 100%;
           height: 100%;
-          background: rgba(25, 47, 89, 0.7);
+          background: rgba(100, 21, 42, 0.7);
           z-index: 1;
           border-radius: 15px;
         }
@@ -174,12 +174,12 @@ const TenderNotifications = ({ data, bgImgae = "", count = [] }) => {
         .tabs button {
           padding: 10px;
           border: none;
-          background: #003366;
+          background: #64152a;
           color: white;
           cursor: pointer;
         }
         .tabs .active {
-          background: #00509e;
+          background: #800020;
         }
         .marquee-section {
           height: 300px;
@@ -206,7 +206,7 @@ const TenderNotifications = ({ data, bgImgae = "", count = [] }) => {
           margin: 0;
         }
         .notice-link {
-          background: #192f59;
+          background: #64152a;
           color: white;
           padding: 5px 15px;
           border-radius: 5px;
@@ -239,7 +239,7 @@ const TenderNotifications = ({ data, bgImgae = "", count = [] }) => {
         }
         .archives,
         .citizen-forum {
-          background: #003366;
+          background: #64152a;
           padding: 20px;
           border-radius: 5px;
           text-align: center;
@@ -251,7 +251,7 @@ const TenderNotifications = ({ data, bgImgae = "", count = [] }) => {
         }
         .archives button,
         .citizen-forum button {
-          background: #00509e;
+          background: #800020;
           color: white;
           padding: 10px;
           border: none;
