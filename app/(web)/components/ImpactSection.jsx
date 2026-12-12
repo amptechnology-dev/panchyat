@@ -1,4 +1,3 @@
-
 import FounderSection from "./FounderSection";
 import ViewportCounter from "./ViewportCounter";
 // ===== PANCHAYAT DETAILS: EDIT THESE (all values below are placeholders) =====
@@ -46,47 +45,43 @@ const CERTIFICATES = [
   },
 ];
 
-// ===== MINISTERS: EDIT THESE =====
-// Keep entries in rank order: 1st is largest and highest, then 2nd, then 3rd.
-// Images go in the /public folder. Fill in "role" with the designation (leave "" to hide it).
-const LEADERS = [
-  {
-    name: "Hon'ble Narendra Modi",
-    role: "Prime Minister of India",
-    src: "/NarendraModi.jpg",
-    facts: [
-      ["Born", "17 September 1950, Vadnagar, Gujarat"],
-      ["Constituency", "Member of Parliament, Varanasi"],
-      ["Journey", "Chief Minister of Gujarat 2001–2014; Prime Minister since May 2014"],
-    ],
-  },
-  {
-    name: "Hon'ble Suvendu Adhikari",
-    role: "Chief Minister, West Bengal",
-    src: "/suvendu.webp",
-    facts: [
-      ["Born", "15 December 1970, Purba Medinipur"],
-      ["Departments", "Includes Home & Hill Affairs"],
-      ["Journey", "Two-term MP from Tamluk; Leader of the Opposition; Chief Minister since 9 May 2026"],
-    ],
-  },
-  {
-    name: "Hon'ble Dilip Ghosh",
-    role: "Minister, Panchayats & Rural Development",
-    src: "/DilipGhosh.jpg",
-    facts: [
-      ["Born", "1 August 1964, Kuliana, West Bengal"],
-      ["Constituency", "MLA, Kharagpur Sadar"],
-      ["Journey", "State BJP President 2015–2021; MP from Medinipur 2019–2024"],
-    ],
-  },
-];
+async function getMinisters() {
+  try {
+    const res = await fetch(`${process.env.BACKLINK}/public/minister`, {
+      headers: {
+        "x-api-key": process.env.API_KEY,
+        "office-id": process.env.OFFICE,
+      },
+      next: { revalidate: 60 },
+    });
+    if (!res.ok) return [];
+    const list = (await res.json())?.data;
+
+    return (Array.isArray(list) ? list : []).map((m) => ({
+      id: m._id,
+      name: m.name,
+      role: m.role,
+      src: /^https?:\/\//i.test(m.image)
+        ? m.image
+        : `${process.env.NEXT_PUBLIC_BACKPUBLIC}/${m.image.replace(/^public\//, "")}`,
+      facts: (m.facts || []).map((f) => [f.label, f.value]),
+    }));
+  } catch (error) {
+    console.error("[panchayat] ministers failed:", error.message);
+    return [];
+  }
+}
 
 // Layered mandala: the rings turn in opposite directions
 function Mandala({ className }) {
   const around = (n) => Array.from({ length: n }, (_, i) => (i * 360) / n);
   return (
-    <svg className={`mnstr__mandala ${className}`} viewBox="0 0 400 400" aria-hidden="true" focusable="false">
+    <svg
+      className={`mnstr__mandala ${className}`}
+      viewBox="0 0 400 400"
+      aria-hidden="true"
+      focusable="false"
+    >
       <g className="mnstr__spin">
         <circle cx="200" cy="200" r="194" strokeDasharray="2 8" />
         <circle cx="200" cy="200" r="168" />
@@ -110,7 +105,11 @@ function Mandala({ className }) {
         <circle cx="200" cy="200" r="76" strokeDasharray="2 6" />
         <circle cx="200" cy="200" r="30" />
         {around(12).map((a) => (
-          <path key={a} transform={`rotate(${a} 200 200)`} d="M200 128 C216 144 214 160 200 172 C186 160 184 144 200 128Z" />
+          <path
+            key={a}
+            transform={`rotate(${a} 200 200)`}
+            d="M200 128 C216 144 214 160 200 172 C186 160 184 144 200 128Z"
+          />
         ))}
       </g>
     </svg>
@@ -179,7 +178,7 @@ async function getOffice() {
         "x-api-key": process.env.API_KEY,
         "office-id": process.env.OFFICE,
       },
-      next: { revalidate: 1000 },
+      next: { revalidate: 60 },
     });
     if (!res.ok) return null;
     return (await res.json())?.data ?? null;
@@ -190,6 +189,60 @@ async function getOffice() {
 }
 
 const isExternal = (href) => /^https?:\/\//i.test(href);
+
+async function getAboutData() {
+  try {
+    const res = await fetch(`${process.env.BACKLINK}/public/about`, {
+      headers: {
+        "x-api-key": process.env.API_KEY,
+        "office-id": process.env.OFFICE,
+      },
+      cache: "no-store",
+    });
+    if (!res.ok) {
+      console.error(`Failed to fetch about data: ${res.statusText}`);
+      return null;
+    }
+    return (await res.json())?.data ?? null;
+  } catch (error) {
+    console.error("Error fetching about data:", error.message);
+    return null;
+  }
+}
+
+const toPublicUrl = (value) => {
+  const file = Array.isArray(value) ? value[0] : value;
+  if (typeof file !== "string" || !file.trim()) return "";
+  const path = file.trim().replace(/\\/g, "/");
+  if (isExternal(path)) return path;
+  return `${process.env.NEXT_PUBLIC_BACKPUBLIC}/${path.replace(/^public\//, "").replace(/^\/+/, "")}`;
+};
+
+// Editor er HTML tag thakle plain text kore
+const toPlainText = (value = "") =>
+  value
+    .replace(/<\/(p|div|li)>|<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .trim();
+
+async function getCounters() {
+  try {
+    const res = await fetch(`${process.env.BACKLINK}/public/counter`, {
+      headers: {
+        "x-api-key": process.env.API_KEY,
+        "office-id": process.env.OFFICE,
+      },
+      next: { revalidate: 60 },
+    });
+    if (!res.ok) return [];
+    return (await res.json())?.data?.counter ?? [];
+  } catch (error) {
+    console.error("[panchayat] counters failed:", error.message);
+    return [];
+  }
+}
 
 const css = `
 .cc { background: #fff6ec; padding: 24px 20px 56px; }
@@ -468,110 +521,145 @@ a.pd__line:hover { color: #ffd2a1; }
 @media (max-width: 520px) { .cc { padding: 44px 16px; } }
 `;
 
+const formatPhone = (value) => {
+  const v = String(value || "").trim();
+  return /^\d{10}$/.test(v) ? `+91 ${v}` : v;
+};
+
 export default async function CitizenCorner() {
-  const office = await getOffice();
+  const [office, leaders, about, facts] = await Promise.all([
+    getOffice(),
+    getMinisters(),
+    getAboutData(),
+    getCounters(),
+  ]);
+
+  const aboutText = toPlainText(about?.description) || PANCHAYAT.about;
+  const aboutImage = toPublicUrl(about?.image) || PANCHAYAT.image;
+  const leaderRows = Array.from(
+    { length: Math.ceil(leaders.length / 3) },
+    (_, i) => leaders.slice(i * 3, i * 3 + 3),
+  );
+
   const gpName = (office?.name || "").trim() || "Your Gram Panchayat";
-  const phone = office?.mobile
-    ? `+91 ${office.mobile}`
-    : PANCHAYAT.office.phone;
-  const rows = [["Gram Panchayat", gpName], ...PANCHAYAT.details];
+  const rows = [
+    ["Gram Panchayat", gpName],
+    ["Panchayat Samiti (Block)", office?.block],
+    ["Zilla Parishad (District)", office?.district],
+    ["State", office?.state],
+    ["PIN Code", office?.pin_code],
+    ["GP Code (LGD)", office?.gp_code],
+    ["Total Area", office?.total_area],
+    ["Established", office?.established],
+    ["Main Occupation", office?.main_occupation],
+  ].filter(([, value]) => value);
+
+  const bearers = [
+    ["pradhan", "Pradhan"],
+    ["upa_pradhan", "Upa-Pradhan"],
+    ["secretary", "Secretary"],
+  ]
+    .map(([key, role]) => ({
+      role,
+      name: office?.[`${key}_name`],
+      tel: formatPhone(office?.[`${key}_mobile`]),
+      image: toPublicUrl(office?.[`${key}_image`]),
+    }))
+    .filter((b) => b.name);
+
+  const address = [office?.address, office?.landmark].filter(Boolean).join(", ");
+  const phone = formatPhone(office?.mobile);
 
   return (
     <>
       <section className="cc cc--top" aria-label="Panchayat details">
         <style dangerouslySetInnerHTML={{ __html: css }} />
-        
-        {/* LEADERS: details left, portraits right */}
-        <div className="ld" id="impact">
-          <div className="ld__layout">
-            <div className="ld__info">
-              <h2 className="pd__title">
-                Our Hon&apos;ble <span>Ministers</span>
-              </h2>
-              {LEADERS.map(({ name, role, facts }) => (
-                <article key={name} className="ld__item">
-                  <h3 className="ld__item-name">{name}</h3>
-                  <span className="ld__role">{role}</span>
-                  <dl className="ld__facts">
-                    {facts.map(([label, value]) => (
-                      <div key={label} className="ld__fact">
-                        <dt>{label}</dt>
-                        <dd>{value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </article>
-              ))}
-            </div>
 
-            <div className="mnstr__stage">
-              <Mandala className="mnstr__mandala--main" />
-              <Mandala className="mnstr__mandala--top" />
-              <Mandala className="mnstr__mandala--bottom" />
-              <div className="mnstr">
-                {LEADERS.map((leader) => (
-                  <Portrait key={leader.name} {...leader} />
+        {leaders.length > 0 && (
+          <div className="ld" id="impact">
+            <div className="ld__layout">
+              <div className="ld__info">
+                <h2 className="pd__title">
+                  Our Hon&apos;ble <span>Ministers</span>
+                </h2>
+                {leaders.map(({ id, name, role, facts: details }) => (
+                  <article key={id} className="ld__item">
+                    <h3 className="ld__item-name">{name}</h3>
+                    <span className="ld__role">{role}</span>
+                    <dl className="ld__facts">
+                      {details.map(([label, value]) => (
+                        <div key={label} className="ld__fact">
+                          <dt>{label}</dt>
+                          <dd>{value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </article>
+                ))}
+              </div>
+
+              <div className="mnstr__stage">
+                <Mandala className="mnstr__mandala--main" />
+                <Mandala className="mnstr__mandala--top" />
+                <Mandala className="mnstr__mandala--bottom" />
+                {leaderRows.map((row) => (
+                  <div key={row[0].id} className="mnstr">
+                    {row.map(({ id, name, role, src }) => (
+                      <Portrait key={id} name={name} role={role} src={src} />
+                    ))}
+                  </div>
                 ))}
               </div>
             </div>
           </div>
-        </div>
+        )}
 
         <div className="cc__inner">
-          {/* LEFT: Panchayat details */}
           <div className="pd" id="panchayat-details">
             <h2 className="pd__title">
               Panchayat <span>Details</span>
             </h2>
-            <p className="pd__about">{PANCHAYAT.about}</p>
+            <p className="pd__about" style={{ whiteSpace: "pre-line" }}>{aboutText}</p>
 
             <figure className="pd__photo">
-              <div
-                className="pd__photo-img"
-                style={{ backgroundImage: `url(${PANCHAYAT.image})` }}
-                role="img"
-                aria-label={`${gpName} photo`}
-              />
+              <div className="pd__photo-img" style={{ backgroundImage: `url("${aboutImage}")` }} role="img" aria-label={`${gpName} photo`} />
               <figcaption>
                 <strong>{gpName}</strong>
-                {PANCHAYAT.imageCaption && (
-                  <span>{PANCHAYAT.imageCaption}</span>
-                )}
+                {PANCHAYAT.imageCaption && <span>{PANCHAYAT.imageCaption}</span>}
               </figcaption>
             </figure>
 
-            <div className="pd__slider">
-              <div
-                id="factsTrack"
-                className={`pd__facts${PANCHAYAT.facts.length > 4 ? " pd__facts--scroll" : ""}`}
-              >
-                {PANCHAYAT.facts.map(({ label, value, icon }) => (
-                  <div key={label} className="pd__fact">
-                    <i className={icon} aria-hidden="true"></i>
-                    <span className="pd__num">
-                      <ViewportCounter value={Number(String(value).replaceAll(",", ""))} />
-                    </span>
-                    <span className="pd__label">{label}</span>
-                  </div>
-                ))}
+            {facts.length > 0 && (
+              <div className="pd__slider">
+                <div id="factsTrack" className={`pd__facts${facts.length > 4 ? " pd__facts--scroll" : ""}`}>
+                  {facts.map(({ _id, icon, text, value }) => (
+                    <div key={_id} className="pd__fact">
+                      <i className={icon || "fas fa-users"} aria-hidden="true"></i>
+                      <span className="pd__num">
+                        <ViewportCounter value={Number(value)} />
+                      </span>
+                      <span className="pd__label">{text}</span>
+                    </div>
+                  ))}
+                </div>
+                {facts.length > 4 && (
+                  <>
+                    <button type="button" className="pd__arrow pd__arrow--prev" data-facts-arrow="-1" aria-label="Previous">
+                      <i className="fas fa-chevron-left" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" className="pd__arrow pd__arrow--next" data-facts-arrow="1" aria-label="Next">
+                      <i className="fas fa-chevron-right" aria-hidden="true"></i>
+                    </button>
+                    <div id="factsDots" className="pd__dots"></div>
+                    <script
+                      dangerouslySetInnerHTML={{
+                        __html: `(function(){var t=document.getElementById('factsTrack'),d=document.getElementById('factsDots');if(!t||!d)return;var paused=false;function step(){return t.querySelector('.pd__fact').offsetWidth+14}function count(){return Math.max(1,Math.round((t.scrollWidth-t.clientWidth)/step())+1)}function cur(){return Math.round(t.scrollLeft/step())}function go(i){t.scrollTo({left:i*step(),behavior:'smooth'})}function mark(){var k=cur(),a=d.children;for(var i=0;i<a.length;i++)a[i].className='pd__dot'+(i===k?' is-active':'')}function build(){var n=count();d.innerHTML='';for(var i=0;i<n;i++){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Go to slide '+(i+1));(function(i){b.onclick=function(){go(i)}})(i);d.appendChild(b)}mark()}build();t.addEventListener('scroll',mark);window.addEventListener('resize',build);var box=t.parentNode;box.addEventListener('mouseenter',function(){paused=true});box.addEventListener('mouseleave',function(){paused=false});box.addEventListener('click',function(e){var b=e.target.closest('[data-facts-arrow]');if(!b)return;var n=count(),k=cur()+Number(b.dataset.factsArrow);go(k<0?n-1:k>n-1?0:k)});setInterval(function(){if(paused)return;var n=count(),k=cur();go(k>=n-1?0:k+1)},3000)})();`,
+                      }}
+                    />
+                  </>
+                )}
               </div>
-                            {PANCHAYAT.facts.length > 4 && (
-                <>
-                  <button type="button" className="pd__arrow pd__arrow--prev" data-facts-arrow="-1" aria-label="Previous">
-                    <i className="fas fa-chevron-left" aria-hidden="true"></i>
-                  </button>
-                  <button type="button" className="pd__arrow pd__arrow--next" data-facts-arrow="1" aria-label="Next">
-                    <i className="fas fa-chevron-right" aria-hidden="true"></i>
-                  </button>
-                  <div id="factsDots" className="pd__dots"></div>
-                  <script
-                    dangerouslySetInnerHTML={{
-                      __html: `(function(){var t=document.getElementById('factsTrack'),d=document.getElementById('factsDots');if(!t||!d)return;var paused=false;function step(){return t.querySelector('.pd__fact').offsetWidth+14}function count(){return Math.max(1,Math.round((t.scrollWidth-t.clientWidth)/step())+1)}function cur(){return Math.round(t.scrollLeft/step())}function go(i){t.scrollTo({left:i*step(),behavior:'smooth'})}function mark(){var k=cur(),a=d.children;for(var i=0;i<a.length;i++)a[i].className='pd__dot'+(i===k?' is-active':'')}function build(){var n=count();d.innerHTML='';for(var i=0;i<n;i++){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Go to slide '+(i+1));(function(i){b.onclick=function(){go(i)}})(i);d.appendChild(b)}mark()}build();t.addEventListener('scroll',mark);window.addEventListener('resize',build);var box=t.parentNode;box.addEventListener('mouseenter',function(){paused=true});box.addEventListener('mouseleave',function(){paused=false});box.addEventListener('click',function(e){var b=e.target.closest('[data-facts-arrow]');if(!b)return;var n=count(),k=cur()+Number(b.dataset.factsArrow);go(k<0?n-1:k>n-1?0:k)});setInterval(function(){if(paused)return;var n=count(),k=cur();go(k>=n-1?0:k+1)},3000)})();`,
-                    }}
-                  />
-                </>
-              )}
-            </div>
+            )}
 
             <div className="pd__panel">
               <h3 className="pd__h">Administrative details</h3>
@@ -585,101 +673,90 @@ export default async function CitizenCorner() {
               </dl>
             </div>
 
-            <div className="pd__panel">
-              <h3 className="pd__h">Office bearers</h3>
-              <div className="pd__bearers">
-                {PANCHAYAT.bearers.map(({ role, name, phone: tel }) => (
-                  <div key={role} className="pd__person">
-                    <span className="pd__avatar" aria-hidden="true">
-                      <i className="fas fa-user-tie"></i>
-                    </span>
-                    <span>
-                      <span className="pd__role">{role}</span>
-                      <span className="pd__name">{name}</span>
-                      <a
-                        className="pd__tel"
-                        href={`tel:${tel.replace(/\s/g, "")}`}
-                      >
-                        {tel}
-                      </a>
-                    </span>
-                  </div>
-                ))}
+            {bearers.length > 0 && (
+              <div className="pd__panel">
+                <h3 className="pd__h">Office bearers</h3>
+                <div className="pd__bearers">
+                  {bearers.map(({ role, name, tel, image }) => (
+                    <div key={role} className="pd__person">
+                      <span className="pd__avatar" style={{ overflow: "hidden" }}>
+                        {image ? (
+                          <img src={image} alt={name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                        ) : (
+                          <i className="fas fa-user-tie" aria-hidden="true"></i>
+                        )}
+                      </span>
+                      <span>
+                        <span className="pd__role">{role}</span>
+                        <span className="pd__name">{name}</span>
+                        {tel && (
+                          <a className="pd__tel" href={`tel:${tel.replace(/\s/g, "")}`}>{tel}</a>
+                        )}
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
 
             <div className="pd__office">
               <h3>Panchayat office</h3>
-              <span className="pd__line">
-                <i className="fas fa-map-marker-alt" aria-hidden="true"></i>
-                {PANCHAYAT.office.address}
-              </span>
-              <span className="pd__line">
-                <i className="far fa-clock" aria-hidden="true"></i>
-                {PANCHAYAT.office.hours}
-              </span>
-              <a className="pd__line" href={`tel:${phone.replace(/\s/g, "")}`}>
-                <i className="fas fa-phone-alt" aria-hidden="true"></i>
-                {phone}
-              </a>
-              <a className="pd__line" href={`mailto:${PANCHAYAT.office.email}`}>
-                <i className="far fa-envelope" aria-hidden="true"></i>
-                {PANCHAYAT.office.email}
-              </a>
+              {address && (
+                <span className="pd__line">
+                  <i className="fas fa-map-marker-alt" aria-hidden="true"></i>
+                  {address}
+                </span>
+              )}
+              {office?.office_hours && (
+                <span className="pd__line">
+                  <i className="far fa-clock" aria-hidden="true"></i>
+                  {office.office_hours}
+                </span>
+              )}
+              {phone && (
+                <a className="pd__line" href={`tel:${phone.replace(/\s/g, "")}`}>
+                  <i className="fas fa-phone-alt" aria-hidden="true"></i>
+                  {phone}
+                </a>
+              )}
+              {office?.email && (
+                <a className="pd__line" href={`mailto:${office.email}`}>
+                  <i className="far fa-envelope" aria-hidden="true"></i>
+                  {office.email}
+                </a>
+              )}
             </div>
           </div>
-
-                  </div>
+        </div>
       </section>
 
       <FounderSection />
 
       <section className="cc" aria-label="Citizen corner">
         <div className="cc__inner">
-
-          {/* RIGHT: Citizen Corner */}
-          <aside
-            className="cz"
-            id="citizen-corner"
-            aria-labelledby="citizen-corner-title"
-          >
+          <aside className="cz" id="citizen-corner" aria-labelledby="citizen-corner-title">
             <div className="cz__head">
               <h2 id="citizen-corner-title" className="cz__title">
                 Citizen <span>Corner</span>
               </h2>
-              <p className="cz__sub">
-                Apply for certificates and services online.
-              </p>
+              <p className="cz__sub">Apply for certificates and services online.</p>
             </div>
             <ul className="cz__list">
               {CERTIFICATES.map(({ title, icon, href }) => (
                 <li key={title}>
-                  <a
-                    href={href}
-                    className="cz__link"
-                    {...(isExternal(href)
-                      ? { target: "_blank", rel: "noopener noreferrer" }
-                      : {})}
-                  >
+                  <a href={href} className="cz__link" {...(isExternal(href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
                     <span className="cz__icon" aria-hidden="true">
                       <i className={icon}></i>
                     </span>
                     <span className="cz__name">{title}</span>
-                    <i
-                      className="fas fa-chevron-right cz__arrow"
-                      aria-hidden="true"
-                    ></i>
+                    <i className="fas fa-chevron-right cz__arrow" aria-hidden="true"></i>
                   </a>
                 </li>
               ))}
             </ul>
-            <a href="/service" className="cz__more">
-              View all services
-            </a>
+            <a href="/service" className="cz__more">View all services</a>
           </aside>
         </div>
-
-        
       </section>
     </>
   );

@@ -1,262 +1,149 @@
 "use client";
-
-// export default Page;
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import Swal from "sweetalert";
+import swal from "sweetalert";
 
-function Page() {
-  const [galleryDetails, setGalleryDetails] = useState([]);
-  const [formData, setFormData] = useState({
-    description: "",
-    galleryImage: "",
-  });
-  const [showForm, setShowForm] = useState(true);
-  const [editIndex, setEditIndex] = useState(null);
-  const [error, setError] = useState(null);
-  // list
+const API = `${process.env.NEXT_PUBLIC_BACKLINK}/dashboard/gallery`;
+const config = { withCredentials: true };
+const empty = { category: "", description: "", files: [] };
+
+const resolveSrc = (value) => {
+  if (!value) return "";
+  const v = value.trim().replace(/\\/g, "/");
+  if (/^https?:\/\//i.test(v)) return v;
+  const base = (process.env.NEXT_PUBLIC_BACKPUBLIC || "").replace(/\/+$/, "");
+  return `${base}/${v.replace(/^\/+/, "").replace(/^public\//, "")}`;
+};
+
+export default function Page() {
+  const [items, setItems] = useState([]);
+  const [form, setForm] = useState(empty);
+  const [editId, setEditId] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [fileKey, setFileKey] = useState(0);
+  const categories = [...new Set(items.map((i) => i.category).filter(Boolean))];
+
+  const load = async () => {
+    try {
+      const res = await axios.get(`${API}/list`, config);
+      setItems(res.data.data);
+    } catch {
+      swal("Error", "Gallery load hoyni", "error");
+    }
+  };
+
   useEffect(() => {
-    fetchGalleryDetails();
+    load();
   }, []);
 
-  const fetchGalleryDetails = async () => {
+  const reset = () => {
+    setForm(empty);
+    setEditId(null);
+    setFileKey((k) => k + 1);
+  };
+
+  const change = (e) => {
+    const { name, value, files } = e.target;
+    setForm((f) => ({ ...f, [name]: files ? Array.from(files) : value }));
+  };
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!editId && !form.files.length) return swal("Image select koro");
+    if (form.files.some((f) => f.size > 512 * 1024))
+      return swal("Protita image 512KB must be less than");
+
+    setSaving(true);
     try {
-      const response = await axios.get(
-        `${process.env.NEXT_PUBLIC_BACKLINK}/dashboard/gallery/list`,
-        { withCredentials: true }
-      );
-      setGalleryDetails(response.data.data);
-      setError(null);
-    } catch (error) {
-      console.error("Error fetching gallery details:", error);
-      setError("Error fetching gallery details");
-    }
-  };
-  // add
-  const handleChange = (event) => {
-    const { name, value, files } = event.target;
-
-    const newValue = name === "description" ? value.trimStart() : value;
-    setFormData((prevFormData) => ({
-      ...prevFormData,
-      [name]: name === "galleryImage" ? files[0] : newValue,
-    }));
-  };
-
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    if (formData.description === "" || !formData.galleryImage) {
-      alert("Description and Image is required!");
-      return;
-    }
-    if (formData.galleryImage?.size > 512 * 1024) {
-      alert("Image size should be less than 512kb");
-      return;
-    }
-
-    const formDataToSend = new FormData();
-    formDataToSend.append("description", formData.description);
-    formDataToSend.append("galleryImage", formData.galleryImage);
-
-    try {
-      if (editIndex !== null) {
-        await axios.put(
-          `${process.env.NEXT_PUBLIC_BACKLINK}/dashboard/gallery/update/${galleryDetails[editIndex]._id}`,
-          formDataToSend,
-          {
-            withCredentials: true,
-            headers: {
-              "Content-Type": "multipart/form-data",
-            },
-          }
-        );
-        setEditIndex(null);
-        Swal("Success", "Gallery Image updated successfully!", "success");
-      } else {
-        await axios.post(
-          `${process.env.NEXT_PUBLIC_BACKLINK}/dashboard/gallery/insert`,
-          formDataToSend,
-          {
-            withCredentials: true,
-            headers: {
-              "Content-Type": "multipart/form-data",
-            },
-          }
-        );
-        Swal("Success", "New Gallery Image added successfully!", "success");
+      const list = form.files.length ? form.files : [null];
+      for (const file of list) {
+        const body = new FormData();
+        body.append("category", form.category.trim());
+        body.append("description", form.description.trim());
+        if (file) body.append("galleryImage", file);
+        if (editId) await axios.put(`${API}/update/${editId}`, body, config);
+        else await axios.post(`${API}/insert`, body, config);
       }
-      fetchGalleryDetails();
-      setFormData({ description: "", galleryImage: "" });
+      reset();
+      swal("Success", "Saved!", "success");
     } catch (error) {
-      console.error("Error:", error);
-      Swal.fire({
-        icon: "error",
-        title: "Oops...",
-        text: "Something went wrong!",
-        footer: "Please try again later.",
-      });
+      // duplicate upload atkate file selection clear
+      setForm((f) => ({ ...f, files: [] }));
+      setFileKey((k) => k + 1);
+      swal("Error", error.response?.data?.message || "Kichu photo save hoyni, table check koro", "error");
+    } finally {
+      setSaving(false);
+      load();
     }
   };
 
-  // delete
-  const handleDelete = async (id) => {
-    swal({
-      title: "Are you sure?",
-      text: "Once deleted, you will not be able to recover this item!",
-      icon: "warning",
-      buttons: true,
-      dangerMode: true,
-    }).then(async (willDelete) => {
-      if (willDelete) {
-        try {
-          await axios.delete(
-            `${process.env.NEXT_PUBLIC_BACKLINK}/dashboard/gallery/delete/${id}`,
-            { withCredentials: true }
-          );
-          fetchGalleryDetails();
-          setError(null);
-          swal("Deleted Successfully!", {
-            icon: "success",
-          });
-        } catch (error) {
-          console.error("Error deleting gallery item:", error);
-          setError("Error deleting gallery item");
-        }
-      }
-    });
-  };
-
-  // edit
-  const handleEdit = (index) => {
+  const edit = (item) => {
+    setForm({ category: item.category || "", description: item.description, files: [] });
+    setEditId(item._id);
+    setFileKey((k) => k + 1);
     window.scrollTo(0, 0);
-    setFormData({
-      description: galleryDetails[index].description,
-      galleryImage:
-        "${process.env.NEXT_PUBLIC_BACKPUBLIC}/" +
-        galleryDetails[index].galleryImage?.slice(7),
-    });
-
-    setEditIndex(index);
-    setShowForm(true);
   };
-  const toggleForm = () => {
-    setShowForm(!showForm);
-    setFormData({ description: "", galleryImage: "" });
-    setEditIndex(null);
+
+  const remove = async (id) => {
+    const ok = await swal({ title: "Are you sure?", icon: "warning", buttons: true, dangerMode: true });
+    if (!ok) return;
+    try {
+      await axios.delete(`${API}/delete/${id}`, config);
+      load();
+    } catch {
+      swal("Error", "Delete hoyni", "error");
+    }
   };
 
   return (
     <div className="container mt-5">
-      {error && <div className="alert alert-danger">{error}</div>}
-      {showForm && (
-        <div>
-          <h2 style={{ color: "#007bff" }}> Add Gallery </h2>
-          <form method="post" onSubmit={handleSubmit}>
-            <div className="form-group">
-              <label>
-                Description{" "}
-                <span className="font-italic text-sm font-weight-light">
-                  (max length: 500 characters)
-                </span>{" "}
-                <span style={{ color: "red" }}>*</span>
-              </label>
-              <textarea
-                // type="text"
-                className="form-control"
-                name="description"
-                value={formData.description}
-                onChange={handleChange}
-                required
-              ></textarea>
-            </div>
-            <div className="form-group">
-              <label>
-                Image{" "}
-                <span className="font-italic text-sm font-weight-light">
-                  (max size: 512KB , 300px X 200px)
-                </span>
-                <span style={{ color: "red" }}>*</span>
-              </label>
-              <input
-                type="file"
-                className="form-control-file"
-                name="galleryImage"
-                onChange={handleChange}
-                accept="image/jpg, image/jpeg, image/png"
-                // required={!editIndex}
-              />
-            </div>
-            <button type="submit" className="btn btn-primary mr-2">
-              {editIndex !== null ? "Update" : "Submit"}
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={toggleForm}
-            >
-              Cancel
-            </button>
-          </form>
-          <hr />
+      <h2 style={{ color: "#007bff" }}>{editId ? "Edit" : "Add"} Gallery</h2>
+      <form onSubmit={submit}>
+        <div className="form-group">
+          <label>Category *</label>
+          <input className="form-control" name="category" list="cats" maxLength={60}
+            value={form.category} onChange={change} placeholder="Sports, Festivals..." required />
+          <datalist id="cats">
+            {categories.map((c) => <option key={c} value={c} />)}
+          </datalist>
         </div>
-      )}
-
-      {/* Table section */}
-      <div>
-        <h2 style={{ color: "#007bff" }}>Gallery </h2>
-        <table className="table table-responsive">
-          {/* Table headers */}
-          <thead>
-            <tr>
-              <th>Description</th>
-              <th>Image</th>
-              <th>Actions</th>
+        <div className="form-group">
+          <label>Description *</label>
+          <textarea className="form-control" name="description" maxLength={500}
+            value={form.description} onChange={change} required />
+        </div>
+        <div className="form-group">
+          <label>Image (max 512KB) {editId ? "(optional)" : "*"}</label>
+          <input key={fileKey} type="file" className="form-control-file" name="files"
+            multiple={!editId} accept="image/jpeg,image/png" onChange={change} />
+        </div>
+        <button type="submit" className="btn btn-primary mr-2" disabled={saving}>
+          {saving ? "Saving..." : editId ? "Update" : "Submit"}
+        </button>
+        <button type="button" className="btn btn-secondary" onClick={reset}>Cancel</button>
+      </form>
+      <hr />
+      <table className="table table-responsive">
+        <thead>
+          <tr><th>Category</th><th>Description</th><th>Image</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {items.map((item) => (
+            <tr key={item._id}>
+              <td>{item.category || "Others"}</td>
+              <td>{item.description}</td>
+              <td>
+                <img src={resolveSrc(item.image)} alt={item.description}
+                  style={{ width: 300, height: 200, objectFit: "cover" }} />
+              </td>
+              <td>
+                <button className="btn btn-primary mr-2" onClick={() => edit(item)}>Edit</button>
+                <button className="btn btn-danger" onClick={() => remove(item._id)}>Delete</button>
+              </td>
             </tr>
-          </thead>
-          {/* Table body */}
-          <tbody>
-            {galleryDetails.map((item, index) => (
-              <tr key={item._id}>
-                <td>{item.description}</td>
-                <td>
-                  <img
-                    src={item.image}
-                    alt={`Image of ${item.description}`}
-                    style={{ width: "350px", height: "200px" }}
-                  />
-                </td>
-                <td>
-                  <div className="d-flex align-self-center">
-                    <button
-                      className="btn btn-primary mr-2"
-                      onClick={() => handleEdit(index)}
-                    >
-                      Edit
-                    </button>
-                    <button
-                      className="btn btn-danger"
-                      onClick={() => handleDelete(item._id)}
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {!showForm && (
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={toggleForm}
-          >
-            Add Gallary
-          </button>
-        )}
-      </div>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
-
-export default Page;

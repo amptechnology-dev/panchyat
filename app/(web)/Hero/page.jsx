@@ -4,6 +4,8 @@ import heroImage from "../../../public/BANNER34.png";
 import HeroSection from "../components/Hero";
 import ChakraParticles from "../components/ChakraParticles";
 
+const ANNOUNCEMENT_ROUTE = "/notices";
+
 const heroCss = `
 .gp-hero {
   position: relative;
@@ -63,36 +65,18 @@ const heroCss = `
 .gp-hero__btn--outline { background: transparent; border: 1.5px solid #fff; color: #fff; }
 .gp-hero__btn--outline:hover { background: #fff; color: #1d1d1b; }
 
-/* Dynamic panel er image er upor text porar jonno dark overlay */
 .vu-panel--dynamic {
   position: relative;
   background-size: cover !important;
   background-position: center !important;
   background-repeat: no-repeat !important;
 }
-.vu-panel--dynamic .vu-panel__text {
-  position: relative;
-  z-index: 1;
-}
+.vu-panel--dynamic .vu-panel__text { position: relative; z-index: 1; }
 .vu-panel--dynamic .vu-panel__line {
   color: #fff;
   text-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
 }
 `;
-
-// ===== EDIT THESE: items that scroll in the runners =====
-// isNew: true shows a NEW badge. href is where the item links to.
-const NOTICES = [
-  { text: "Gram Sabha meeting at the Panchayat office. All villagers are invited.", href: "/notices", isNew: true },
-  { text: "Special camp for birth and death certificates this week.", href: "/notices" },
-  { text: "Village health and vaccination camp. See the notice for the date.", href: "/notices" },
-  { text: "Last date to pay property tax without penalty is approaching.", href: "/notices" },
-];
-const ANNOUNCEMENTS = [
-  { text: "New water connection applications are now open at the Panchayat office.", href: "/notices", isNew: true },
-  { text: "Job card (MGNREGA) work registration is going on. Visit the office with your documents.", href: "/notices" },
-  { text: "The Panchayat office is closed on public holidays. Helpline stays available.", href: "/notices" },
-];
 
 const runnerCss = `
 .rn { display: flex; align-items: stretch; width: 100%; overflow: hidden; color: #fff; }
@@ -114,11 +98,10 @@ main.hero-page.hero-page--video .hero-frame--vu {
 }
 main.hero-page.hero-page--video .vu-stack > * { margin-block: 0 !important; }
 main.hero-page.hero-page--video .gp-hero { margin: 0 !important; }
-.rn--blue { background: #800020; }
 .rn--top, .rn--bottom { position: absolute; left: 0; right: 0; z-index: 3; }
 .rn--top { top: 0; }
 .rn--bottom { bottom: 0; }
-.rn--green { background: #800020; }
+.rn--blue, .rn--green { background: #800020; }
 .rn__label {
   position: relative;
   z-index: 1;
@@ -150,7 +133,7 @@ main.hero-page.hero-page--video .gp-hero { margin: 0 !important; }
   margin: 0;
   padding: 0;
   list-style: none;
-  animation: rn-run 60s linear infinite;
+  animation: rn-run var(--rn-dur, 60s) linear infinite;
 }
 .rn:hover .rn__track,
 .rn__track:focus-within { animation-play-state: paused; }
@@ -189,12 +172,12 @@ main.hero-page.hero-page--video .gp-hero { margin: 0 !important; }
   text-decoration: none;
   text-transform: uppercase;
 }
-.rn__all:hover { background: rgba(0, 0, 0, 0.35); }
+.rn__all:hover { background: rgba(0, 0, 0, 0.35); color: #fff; }
 @keyframes rn-run { to { transform: translateX(-25%); } }
 @media (max-width: 640px) {
-  .rn__all { display: none; }
   .rn__label { padding: 0 26px 0 12px; font-size: 0.7rem; }
   .rn__label i { display: none; }
+  .rn__all { padding: 0 10px; font-size: 0.65rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .rn__track { animation: none; }
@@ -203,26 +186,67 @@ main.hero-page.hero-page--video .gp-hero { margin: 0 !important; }
 }
 `;
 
+const getFileUrl = (link) => {
+  if (!link || link === "null") return "";
+  const path = link.replace(/\\/g, "/");
+  if (/^https?:\/\//i.test(path)) return path;
+  return `${process.env.NEXT_PUBLIC_BACKPUBLIC}/${path.replace(/^public\//, "")}`;
+};
+
+async function getAnnouncements() {
+  try {
+    const res = await fetch(`${process.env.BACKLINK}/public/notice?type=announcement`, {
+      headers: { "x-api-key": process.env.API_KEY, "office-id": process.env.OFFICE },
+      next: { revalidate: 60 },
+    });
+    if (!res.ok) return [];
+    const json = await res.json();
+    const now = Date.now();
+
+    return (Array.isArray(json?.data) ? json.data : []).map((n) => {
+      const file = getFileUrl(n.link);
+      const age = now - new Date(n.start_date).getTime();
+      return {
+        text: n.title,
+        href: file || ANNOUNCEMENT_ROUTE,
+        external: Boolean(file),
+        isNew: age >= 0 && age <= 7 * 86400000,
+      };
+    });
+  } catch {
+    return [];
+  }
+}
+
 function Runner({ label, icon, items, tone, href, place }) {
-  // 4 copies so the loop never shows a gap; only the first copy is read by screen readers
-  const loop = [...items, ...items, ...items, ...items];
+  // Kom item holeo bar ta jeno bhora thake
+  const base = Array.from({ length: Math.max(items.length, 4) }, (_, i) => items[i % items.length]);
+  const loop = [...base, ...base, ...base, ...base];
+
   return (
     <div className={`rn rn--${tone}${place ? ` rn--${place}` : ""}`} role="region" aria-label={label}>
-      <style dangerouslySetInnerHTML={{ __html: runnerCss }} />
       <div className="rn__label">
         <i className={icon} aria-hidden="true"></i>
         {label}
       </div>
       <div className="rn__view">
-        <ul className="rn__track">
-          {loop.map((item, i) => (
-            <li key={i} aria-hidden={i >= items.length ? "true" : undefined}>
-              <a href={item.href || "#"} tabIndex={i >= items.length ? -1 : undefined}>
-                {item.isNew && <b className="rn__new">NEW</b>}
-                {item.text}
-              </a>
-            </li>
-          ))}
+        <ul className="rn__track" style={{ "--rn-dur": `${base.length * 15}s` }}>
+          {loop.map((item, i) => {
+            const duplicate = i >= items.length;
+            return (
+              <li key={i} aria-hidden={duplicate ? "true" : undefined}>
+                <a
+                  href={item.href}
+                  target={item.external ? "_blank" : undefined}
+                  rel={item.external ? "noopener noreferrer" : undefined}
+                  tabIndex={duplicate ? -1 : undefined}
+                >
+                  {item.isNew && <b className="rn__new">NEW</b>}
+                  {item.text}
+                </a>
+              </li>
+            );
+          })}
         </ul>
       </div>
       <a className="rn__all" href={href}>
@@ -232,7 +256,6 @@ function Runner({ label, icon, items, tone, href, place }) {
   );
 }
 
-// Full URL hole direct, na hole BACKPUBLIC jure
 const resolveSrc = (value) => {
   if (typeof value !== "string" || !value.trim()) return "";
   const v = value.trim();
@@ -241,17 +264,11 @@ const resolveSrc = (value) => {
   return `${back}/${v.replace(/^public\//, "").replace(/^\/+/, "")}`;
 };
 
-// "Line 1 | Line 2" ba new line diye ek banner e ekadhik line
 const splitLines = (text) =>
   typeof text === "string"
-    ? text
-        .split(/\n|\|/)
-        .map((t) => t.trim())
-        .filter(Boolean)
+    ? text.split(/\n|\|/).map((t) => t.trim()).filter(Boolean)
     : [];
 
-    // Keep words together: first 2 words on line 1, the rest on line 2.
-// You can also force the break yourself by writing "Line 1 | Line 2" in the office name.
 const splitOfficeName = (name) => {
   const manual = splitLines(name);
   if (manual.length > 1) return manual;
@@ -261,54 +278,47 @@ const splitOfficeName = (name) => {
 };
 
 export default async function videosPage({ withChakra = false } = {}) {
-  const videos = await getOfficeData();
+  const [videos, announcements] = await Promise.all([getOfficeData(), getAnnouncements()]);
   const data = videos?.data;
   const bannerUrl = data?.video_banner;
 
-  // banner[i] + banner_text[i] ek sathe jure slide
   const images = Array.isArray(data?.banner) ? data.banner : [];
   const texts = Array.isArray(data?.banner_text) ? data.banner_text : [];
 
   const slides = images
-    .map((img, i) => ({
-      image: resolveSrc(img),
-      lines: splitLines(texts[i]),
-    }))
+    .map((img, i) => ({ image: resolveSrc(img), lines: splitLines(texts[i]) }))
     .filter((s) => s.image);
 
-  // Video thakle shob slide panel, na hole prothom slide hero ar baki panel
   const heroSlide = bannerUrl ? null : slides[0] || null;
-  const panelSlides = slides;
-
-  // Hero title: banner text thakle seta, na hole office name (word wise)
   const officeName = (data?.name || "").trim();
-  const heroLines =
-    heroSlide?.lines?.length
-      ? heroSlide.lines
-      : officeName
-      ? splitOfficeName(officeName)
-      : ["AMP TECHNOLOGY", "GRAM PANCHAYAT"];
-
+  const heroLines = heroSlide?.lines?.length
+    ? heroSlide.lines
+    : officeName
+    ? splitOfficeName(officeName)
+    : ["AMP TECHNOLOGY", "GRAM PANCHAYAT"];
 
   return (
     <main className="hero-page hero-page--video">
+      <style dangerouslySetInnerHTML={{ __html: heroCss + runnerCss }} />
       <div className="vu-stack">
-
         <section
-          className={`hero-frame hero-frame--video vu-stack__hero${
-            bannerUrl ? "" : " hero-frame--vu"
-          }`}
+          className={`hero-frame hero-frame--video vu-stack__hero${bannerUrl ? "" : " hero-frame--vu"}`}
         >
           {bannerUrl ? (
             <HeroSection data={bannerUrl} />
           ) : (
-            <div
-              className="gp-hero"
-            >
+            <div className="gp-hero">
               <Image src={heroImage} alt="" fill priority sizes="100vw" quality={75} style={{ objectFit: "cover" }} />
-              <style dangerouslySetInnerHTML={{ __html: heroCss }} />
-              {/* <Runner label="Notices & Events" icon="fas fa-bullhorn" items={NOTICES} tone="blue" href="/notices" place="top" /> */}
-              <Runner label="Announcements" icon="fas fa-bell" items={ANNOUNCEMENTS} tone="green" href="/notices" place="bottom" />
+              {announcements.length > 0 && (
+                <Runner
+                  label="Announcements"
+                  icon="fas fa-bell"
+                  items={announcements}
+                  tone="green"
+                  href={ANNOUNCEMENT_ROUTE}
+                  place="bottom"
+                />
+              )}
               {withChakra && <ChakraParticles />}
               <div className="gp-hero__inner">
                 <h1 className="gp-hero__title">
@@ -316,18 +326,11 @@ export default async function videosPage({ withChakra = false } = {}) {
                     <span key={i}>{line}</span>
                   ))}
                 </h1>
-
                 <div className="gp-hero__actions">
-                  <a
-                    href="/service"
-                    className="gp-hero__btn gp-hero__btn--solid"
-                  >
+                  <a href="/service" className="gp-hero__btn gp-hero__btn--solid">
                     Our Services
                   </a>
-                  <a
-                    href="/grievance"
-                    className="gp-hero__btn gp-hero__btn--outline"
-                  >
+                  <a href="/grievance" className="gp-hero__btn gp-hero__btn--outline">
                     Contact Us
                   </a>
                 </div>
@@ -336,19 +339,14 @@ export default async function videosPage({ withChakra = false } = {}) {
           )}
         </section>
 
-        {/* Video banner thakle ba 2nd+ banner thakle, ek ek kore dynamic panel */}
-        {panelSlides.map((slide, i) => (
+        {slides.map((slide, i) => (
           <section
             key={i}
-            className={`vu-panel vu-panel--dynamic ${
-              i % 2 === 0 ? "vu-panel--one" : "vu-panel--two"
-            }`}
+            className={`vu-panel vu-panel--dynamic ${i % 2 === 0 ? "vu-panel--one" : "vu-panel--two"}`}
             style={{
               backgroundImage: `linear-gradient(180deg, rgba(0,0,0,0.3), rgba(0,0,0,0.5)), url(${slide.image})`,
             }}
           >
-            {/* video hero thakle style tag ta hero te nei, tai ekhane o dilam */}
-            {i === 0 && <style dangerouslySetInnerHTML={{ __html: heroCss }} />}
             <div className="vu-panel__text">
               {slide.lines.map((line, j) => (
                 <span key={j} className="vu-panel__line">

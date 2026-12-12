@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import Image from "next/image";
+import PanchayatForm from "./PanchayatForm";
 
 function Page() {
   const [formData, setFormData] = useState({
@@ -333,6 +334,7 @@ function Page() {
           </button>
         </form>
         <hr></hr>
+        <PanchayatForm />
       </div>
     </div>
   );

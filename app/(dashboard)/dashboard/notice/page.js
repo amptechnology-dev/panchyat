@@ -1,181 +1,213 @@
 "use client";
 import axios from "axios";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import swal from "sweetalert";
 
-function Page() {
-  const today = new Date();
-  today.setHours(today.getHours() + 5);
-  const ISTstart_date = today.toISOString().slice(0, 16);
+const API = `${process.env.NEXT_PUBLIC_BACKLINK}/dashboard/notice`;
 
+const TYPES = [
+  { value: "notice", label: "Notice" },
+  { value: "notification", label: "Notification" },
+  { value: "announcement", label: "Announcement" },
+  { value: "tender", label: "Tender" },
+];
+
+const EMPTY_FORM = {
+  start_date: "",
+  expiry_date: "",
+  title: "",
+  link: null,
+  type: "notice",
+};
+
+// Date -> datetime-local input format (browser er local time)
+const toLocalInput = (value = new Date()) => {
+  const d = new Date(value);
+  if (isNaN(d)) return "";
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+};
+
+const newForm = () => ({ ...EMPTY_FORM, start_date: toLocalInput() });
+
+const formatDate = (value) =>
+  value
+    ? new Date(value).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })
+    : "-";
+
+const fileUrl = (link) => {
+  const path = link.replace(/\\/g, "/");
+  if (/^https?:\/\//i.test(path)) return path;
+  return `${process.env.NEXT_PUBLIC_BACKPUBLIC}/${path.replace(/^public\//, "")}`;
+};
+
+function Page() {
   const [notices, setNotices] = useState([]);
-  const [formData, setFormData] = useState({
-    // start_date: "",
-    start_date: ISTstart_date,
-    expiry_date: "",
-    title: "",
-    link: null,
-    type: "notice",
-  });
+  const [formData, setFormData] = useState(EMPTY_FORM);
   const [showForm, setShowForm] = useState(true);
   const [editId, setEditId] = useState(null);
   const [errors, setErrors] = useState({});
+  const [filterType, setFilterType] = useState("all");
+  const [saving, setSaving] = useState(false);
+  const fileRef = useRef(null);
 
-  // Fetch notice list on component mount
   useEffect(() => {
+    setFormData(newForm());
     fetchNotices();
   }, []);
 
-  // Function to fetch notice list
   const fetchNotices = async () => {
     try {
-      const response = await axios.get(
-        `${process.env.NEXT_PUBLIC_BACKLINK}/dashboard/notice/list`,
-        {
-          withCredentials: true,
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        }
-      );
-      setNotices(response.data.data);
+      const response = await axios.get(`${API}/list`, { withCredentials: true });
+      setNotices(response.data?.data || []);
     } catch (error) {
       console.error("Error fetching notices:", error);
     }
   };
 
-  // Handle form input change with validation
+  const resetForm = () => {
+    setFormData(newForm());
+    setEditId(null);
+    setErrors({});
+    if (fileRef.current) fileRef.current.value = "";
+  };
+
   const handleChange = (e) => {
     const { name, value } = e.target;
-    let trimmedValue = value;
-
-    // Trim leading and trailing spaces if not in the middle of the input
-    if (name !== "title") {
-      trimmedValue = value.trim();
-    } else {
-      trimmedValue = value.replace(/^\s+/g, "");
-    }
-    setFormData({ ...formData, [name]: trimmedValue });
-    validateForm();
+    const nextValue = name === "title" ? value.replace(/^\s+/, "") : value;
+    setFormData((prev) => ({ ...prev, [name]: nextValue }));
+    setErrors({});
   };
 
   const handleFileChange = (e) => {
     const file = e.target.files[0];
-    setFormData({ ...formData, link: file });
+    if (file) setFormData((prev) => ({ ...prev, link: file }));
   };
 
-  // Form validation
   const validateForm = () => {
-    let isValid = true;
-    const errors = {};
+    const nextErrors = {};
+    const start = new Date(formData.start_date);
+    const expiry = new Date(formData.expiry_date);
 
-    // Regular expressions for validation
-    const yearRegex = /^\d{4}$/;
-
-    // Year validation
-    if (
-      !yearRegex.test(formData.start_date.split("-")[0]) ||
-      !yearRegex.test(formData.expiry_date.split("-")[0])
-    ) {
-      errors.year = "Invalid Date Format";
-      isValid = false;
+    if (isNaN(start) || isNaN(expiry)) {
+      nextErrors.date = "Invalid Date Format";
+    } else if (expiry <= start) {
+      nextErrors.date = "Expiry Date must be after Start Date";
     }
 
-    // Expiry Date must be after Start Date
-    if (
-      formData.start_date &&
-      formData.expiry_date &&
-      formData.expiry_date <= formData.start_date
-    ) {
-      errors.date = "Expiry Date must be after Start Date";
-      isValid = false;
-    }
-
-    setErrors(errors);
-    return isValid;
+    setErrors(nextErrors);
+    return Object.keys(nextErrors).length === 0;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!validateForm()) {
-      return;
-    }
+    if (saving || !validateForm()) return;
+
+    const body = new FormData();
+    // ISO te pathale server er timezone ja i hok, time thik thakbe
+    body.append("start_date", new Date(formData.start_date).toISOString());
+    body.append("expiry_date", new Date(formData.expiry_date).toISOString());
+    body.append("title", formData.title.trim());
+    body.append("type", formData.type);
+    if (formData.link) body.append("link", formData.link);
 
     try {
-      const formDataToSend = new FormData();
-      formDataToSend.append("start_date", formData.start_date);
-      formDataToSend.append("expiry_date", formData.expiry_date);
-      formDataToSend.append("title", formData.title);
-      formDataToSend.append("type", formData.type);
-      formDataToSend.append("link", formData.link);
-
+      setSaving(true);
       if (editId) {
-        await axios.put(
-          `${process.env.NEXT_PUBLIC_BACKLINK}/dashboard/notice/update/${editId}`,
-          formDataToSend,
-          { withCredentials: true }
-        );
-        setEditId(null);
-        swal("Success!", "Notice updated successfully!", "success");
+        await axios.put(`${API}/update/${editId}`, body, { withCredentials: true });
+        swal("Success!", "Updated successfully!", "success");
       } else {
-        await axios.post(
-          `${process.env.NEXT_PUBLIC_BACKLINK}/dashboard/notice/insert`,
-          formDataToSend,
-          { withCredentials: true }
-        );
-        swal("Success!", "Notice added successfully!", "success");
+        await axios.post(`${API}/insert`, body, { withCredentials: true });
+        swal("Success!", "Added successfully!", "success");
       }
+      resetForm();
       fetchNotices();
-      setFormData({ start_date: "", expiry_date: "", title: "", link: null });
     } catch (error) {
-      swal("Error!", "Notice not added/updated!", "error");
+      swal("Error!", error.response?.data?.message || "Not added/updated!", "error");
       console.error("Error adding/updating notice:", error);
+    } finally {
+      setSaving(false);
     }
   };
 
-  // Handle deletion of notice
   const handleDelete = async (id) => {
     try {
       const shouldDelete = await swal({
         title: "Are you sure?",
-        text: "Once deleted, you will not be able to recover this notice item!",
+        text: "Once deleted, you will not be able to recover this item!",
         icon: "warning",
         buttons: true,
         dangerMode: true,
       });
-      if (shouldDelete) {
-        await axios.delete(
-          `${process.env.NEXT_PUBLIC_BACKLINK}/dashboard/notice/delete/${id}`,
-          { withCredentials: true }
-        );
-        swal("Success!", "Notice deleted successfully!", "success");
-        fetchNotices(); // Fetch updated notice list
-      }
+      if (!shouldDelete) return;
+
+      await axios.delete(`${API}/delete/${id}`, { withCredentials: true });
+      swal("Success!", "Deleted successfully!", "success");
+      if (id === editId) resetForm();
+      fetchNotices();
     } catch (error) {
+      swal("Error!", "Delete failed!", "error");
       console.error("Error deleting notice:", error);
     }
   };
 
-  // Handle editing of notice
-  const handleEdit = (noticeItem) => {
-    setFormData(noticeItem);
-    setEditId(noticeItem._id);
+  const handleEdit = (item) => {
+    setFormData({
+      title: item.title || "",
+      type: item.type || "notice",
+      link: item.link || null,
+      start_date: toLocalInput(item.start_date),
+      expiry_date: toLocalInput(item.expiry_date),
+    });
+    setEditId(item._id);
+    setErrors({});
     setShowForm(true);
+    if (fileRef.current) fileRef.current.value = "";
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // Toggle display of form
   const toggleForm = () => {
-    setShowForm(!showForm);
-    setFormData({ start_date: "", expiry_date: "", title: "", link: null });
-    setEditId(null);
+    resetForm();
+    setShowForm((prev) => !prev);
   };
+
+  const visibleNotices =
+    filterType === "all" ? notices : notices.filter((n) => n.type === filterType);
 
   return (
     <div className="container pt-3">
       {showForm && (
         <div>
-          <h2 style={{ color: "#007bff" }}>Add Notices</h2>
+          <h2 style={{ color: "#007bff" }}>{editId ? "Edit" : "Add"} Notices</h2>
           <form onSubmit={handleSubmit}>
+            <div className="form-group">
+              <label>
+                Type <span style={{ color: "red" }}>*</span>
+              </label>
+              <select className="form-select" name="type" value={formData.type} onChange={handleChange}>
+                {TYPES.map((t) => (
+                  <option key={t.value} value={t.value}>
+                    {t.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label>
+                Title <span className="font-italic text-sm font-weight-light">(max length: 150 characters)</span>
+                <span style={{ color: "red" }}>*</span>
+              </label>
+              <input
+                type="text"
+                className="form-control"
+                name="title"
+                maxLength={150}
+                value={formData.title}
+                onChange={handleChange}
+                required
+              />
+            </div>
+
             <div className="form-group">
               <label>
                 Start Date <span style={{ color: "red" }}>*</span>
@@ -188,8 +220,8 @@ function Page() {
                 onChange={handleChange}
                 required
               />
-              {errors.year && <p className="text-danger">{errors.year}</p>}
             </div>
+
             <div className="form-group">
               <label>
                 Expiry Date <span style={{ color: "red" }}>*</span>
@@ -204,58 +236,22 @@ function Page() {
               />
               {errors.date && <p className="text-danger">{errors.date}</p>}
             </div>
+
             <div className="form-group">
-              <label>
-                Title{" "}
-                <span className="font-italic text-sm font-weight-light">
-                  (max length: 150 characters)
-                </span>
-                <span style={{ color: "red" }}>*</span>
-              </label>
+              <label>PDF</label>
               <input
-                type="text"
-                className="form-control"
-                name="title"
-                value={formData.title}
-                onChange={handleChange}
-                required
-              />
-            </div>
-            <div className="form-group">
-              <label>
-                Type
-                <span style={{ color: "red" }}>*</span>
-              </label>
-              <select
-                class="form-select"
-                name="type"
-                value={formData.type}
-                onChange={handleChange}
-              >
-                <option value="notice">Notice</option>
-                <option value="tender">Tender</option>
-                <option value="notification">Notification</option>
-              </select>
-            </div>
-            <div className="form-group">
-              <label>PDF </label>
-              <input
+                ref={fileRef}
                 type="file"
                 className="form-control"
-                name="link"
                 onChange={handleFileChange}
                 accept="application/pdf"
               />
             </div>
 
-            <button type="submit" className="btn btn-primary mr-2">
-              {editId ? "Update" : "Submit"}
+            <button type="submit" className="btn btn-primary mr-2" disabled={saving}>
+              {saving ? "Saving..." : editId ? "Update" : "Submit"}
             </button>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={toggleForm}
-            >
+            <button type="button" className="btn btn-secondary" onClick={toggleForm}>
               Cancel
             </button>
           </form>
@@ -265,6 +261,20 @@ function Page() {
 
       <div className="card-body">
         <h2 style={{ color: "#007bff" }}>Notices</h2>
+
+        <div className="d-flex flex-wrap mb-3">
+          {[{ value: "all", label: "All" }, ...TYPES].map((t) => (
+            <button
+              key={t.value}
+              type="button"
+              className={`btn btn-sm mr-2 mb-2 ${filterType === t.value ? "btn-primary" : "btn-outline-primary"}`}
+              onClick={() => setFilterType(t.value)}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
         <table className="table table-responsive">
           <thead>
             <tr>
@@ -277,49 +287,43 @@ function Page() {
             </tr>
           </thead>
           <tbody>
-            {notices.map((noticeItem) => (
-              <tr key={noticeItem._id}>
-                <td>{noticeItem.start_date}</td>
-                <td>{noticeItem.expiry_date}</td>
-                <td>{noticeItem.title}</td>
-                <td>{noticeItem.type}</td>
+            {visibleNotices.map((item) => (
+              <tr key={item._id}>
+                <td>{formatDate(item.start_date)}</td>
+                <td>{formatDate(item.expiry_date)}</td>
+                <td>{item.title}</td>
+                <td>{TYPES.find((t) => t.value === item.type)?.label || item.type}</td>
                 <td>
-                  <a
-                    href={`${
-                      process.env.NEXT_PUBLIC_BACKPUBLIC
-                    }/${noticeItem.link?.slice(7)}`}
-                    className="btn btn-secondary"
-                    target="_blank"
-                  >
-                    View Pdf
-                  </a>
+                  {item.link ? (
+                    <a href={fileUrl(item.link)} className="btn btn-secondary" target="_blank" rel="noopener noreferrer">
+                      View Pdf
+                    </a>
+                  ) : (
+                    "-"
+                  )}
                 </td>
                 <td>
                   <div className="d-flex align-self-center">
-                    <button
-                      className="btn btn-primary mr-2"
-                      onClick={() => handleEdit(noticeItem)}
-                    >
+                    <button className="btn btn-primary mr-2" onClick={() => handleEdit(item)}>
                       Edit
                     </button>
-                    <button
-                      className="btn btn-danger"
-                      onClick={() => handleDelete(noticeItem._id)}
-                    >
+                    <button className="btn btn-danger" onClick={() => handleDelete(item._id)}>
                       Delete
                     </button>
                   </div>
                 </td>
               </tr>
             ))}
+            {!visibleNotices.length && (
+              <tr>
+                <td colSpan={6} className="text-center">No data found.</td>
+              </tr>
+            )}
           </tbody>
         </table>
+
         {!showForm && (
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={toggleForm}
-          >
+          <button type="button" className="btn btn-primary" onClick={toggleForm}>
             Add Notice
           </button>
         )}

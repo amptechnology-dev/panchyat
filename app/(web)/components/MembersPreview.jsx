@@ -1,4 +1,11 @@
-import { MEMBERS, initials } from "../data/members";
+const initials = (name = "") =>
+  name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase();
 
 const PREVIEW = 6;
 
@@ -60,9 +67,24 @@ const css = `
 @media (max-width: 640px) { .mp__box { padding: 24px 20px; } }
 `;
 
-export default function MembersPreview() {
-  const shown = MEMBERS.slice(0, PREVIEW);
-  const rest = MEMBERS.length - shown.length;
+export default async function MembersPreview() {
+  let members = [];
+  try {
+    const res = await fetch(`${process.env.BACKLINK}/public/people`, {
+      headers: {
+        "x-api-key": process.env.API_KEY,
+        "office-id": process.env.OFFICE,
+      },
+      next: { revalidate: 60 },
+    });
+    if (res.ok) members = (await res.json())?.data ?? [];
+  } catch (error) {
+    console.error("[people]", error.message);
+  }
+  if (!members.length) return null;
+
+  const shown = members.slice(0, PREVIEW);
+  const rest = members.length - shown.length;
 
   return (
     <section className="mp" aria-label="Panchayat members">
@@ -73,14 +95,26 @@ export default function MembersPreview() {
             Our <span>Members</span>
           </h2>
           <p className="mp__sub">
-            Meet the {MEMBERS.length} office bearers and elected members of the Gram Panchayat.
+            Meet the {members.length} office bearers and elected members of the
+            Gram Panchayat.
           </p>
         </div>
 
         <div className="mp__faces" aria-hidden="true">
           {shown.map((m) => (
-            <span key={m.id} className="mp__face" title={m.name}>
-              {m.photo ? <img src={m.photo} alt="" /> : initials(m.name)}
+            <span key={m._id} className="mp__face" title={m.name}>
+              {m.image ? (
+                <img
+                  src={
+                    /^https?:/i.test(m.image)
+                      ? m.image
+                      : `${process.env.NEXT_PUBLIC_BACKPUBLIC}/${m.image.replace(/^public\//, "")}`
+                  }
+                  alt=""
+                />
+              ) : (
+                initials(m.name)
+              )}
             </span>
           ))}
           {rest > 0 && <span className="mp__face mp__face--more">+{rest}</span>}

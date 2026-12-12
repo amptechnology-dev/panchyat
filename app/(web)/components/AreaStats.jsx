@@ -4,94 +4,6 @@ import { useEffect, useRef, useState } from "react";
 
 import ViewportCounter from "./ViewportCounter";
 
-// ===== AREA DETAILS: EDIT THESE (all values are placeholders) =====
-const AREA = {
-  population: {
-    total: 12450,
-    male: 6350,
-    female: 6100,
-    sc: 2840,
-    st: 910,
-    households: 2980,
-    literacy: "78%",
-  },
-  // One card per school. The school count shown on the page is the length of this list.
-  // image: put photos in  public/images/schools/  and write the path here ("" shows a placeholder).
-  // location: shown on the card and used for the "View on map" link.
-  // map: optional. Paste a Google Maps share link to point at the exact spot.
-  schools: [
-    { name: "Name of Primary School 1", type: "Primary", students: 320, teachers: 9, location: "Village name, Post office, District", image: "/images/schools/primary-1.jpg", map: "" },
-    { name: "Name of Primary School 2", type: "Primary", students: 255, teachers: 7, location: "Village name, Post office, District", image: "/images/schools/primary-2.jpg", map: "" },
-    { name: "Name of Junior High School", type: "Junior High", students: 410, teachers: 12, location: "Village name, Post office, District", image: "/images/schools/junior-high.jpg", map: "" },
-    { name: "Name of High School", type: "High School", students: 880, teachers: 24, location: "Village name, Post office, District", image: "/images/schools/high-school.jpg", map: "" },
-    { name: "Name of Higher Secondary School", type: "Higher Secondary", students: 1120, teachers: 31, location: "Village name, Post office, District", image: "/images/schools/higher-secondary.jpg", map: "" },
-  ],
-  // Other institutions. The count on each tile = number of entries in "places"
-  // (if "places" is empty, the "count" number is shown instead).
-  // Each place: name, location, image (in public/images/institutions/), map (optional Google Maps link).
-  institutions: [
-    {
-      label: "SSK (Sishu Shiksha Kendra)", icon: "fas fa-child", count: 3,
-      places: [
-        { name: "SSK Centre 1", location: "Village name, Post office, District", image: "/images/institutions/ssk-1.jpg", map: "" },
-        { name: "SSK Centre 2", location: "Village name, Post office, District", image: "/images/institutions/ssk-2.jpg", map: "" },
-        { name: "SSK Centre 3", location: "Village name, Post office, District", image: "/images/institutions/ssk-3.jpg", map: "" },
-      ],
-    },
-    { label: "MSK (Madhyamik Shiksha Kendra)", icon: "fas fa-book-reader", count: 1, places: [] },
-    { label: "SSE", icon: "fas fa-chalkboard-teacher", count: 2, places: [] },
-    { label: "ICDS / Anganwadi Centres", icon: "fas fa-baby-carriage", count: 18, places: [] },
-    { label: "Health Sub-centres", icon: "fas fa-clinic-medical", count: 2, places: [] },
-    { label: "Libraries", icon: "fas fa-book", count: 1, places: [] },
-    { label: "Community Halls", icon: "fas fa-landmark", count: 2, places: [] },
-    { label: "Playgrounds", icon: "fas fa-futbol", count: 4, places: [] },
-  ],
-};
-
-// ===== HEALTH DETAILS: EDIT THESE (all values are placeholders) =====
-// stats: the numbers shown at the top of the Health tab.
-// facilities: one tile per type. The count on the tile = number of entries in "places"
-// (if "places" is empty, the "count" number is shown instead).
-// Each place: name, location, hours, phone, image (in public/images/health/), map (optional Google Maps link).
-const HEALTH = {
-  stats: [
-    { label: "Health facilities", value: 28 },
-    { label: "Doctors", value: 6 },
-    { label: "Nurses and ANMs", value: 14 },
-    { label: "ASHA workers", value: 42 },
-    { label: "Ambulances", value: 2 },
-    { label: "Child immunisation", value: "96%" },
-  ],
-  facilities: [
-    {
-      label: "Primary Health Centre (PHC)", icon: "fas fa-hospital", count: 1,
-      places: [
-        { name: "Name of Primary Health Centre", location: "Village name, Post office, District", hours: "24 hours, emergency available", phone: "+91 98765 43210", image: "/images/health/phc.jpg", map: "" },
-      ],
-    },
-    {
-      label: "Health Sub-centres / Wellness Centres", icon: "fas fa-clinic-medical", count: 3,
-      places: [
-        { name: "Health Sub-centre 1", location: "Village name, Post office, District", hours: "Mon - Sat, 9:00 AM - 3:00 PM", phone: "+91 98765 43211", image: "/images/health/subcentre-1.jpg", map: "" },
-        { name: "Health Sub-centre 2", location: "Village name, Post office, District", hours: "Mon - Sat, 9:00 AM - 3:00 PM", phone: "+91 98765 43212", image: "/images/health/subcentre-2.jpg", map: "" },
-        { name: "Health Sub-centre 3", location: "Village name, Post office, District", hours: "Mon - Sat, 9:00 AM - 3:00 PM", phone: "", image: "/images/health/subcentre-3.jpg", map: "" },
-      ],
-    },
-    {
-      label: "Ambulance Service", icon: "fas fa-ambulance", count: 2,
-      places: [
-        { name: "Ambulance Point, Panchayat Office", location: "Village name, Post office, District", hours: "24 hours", phone: "102 / 108", image: "/images/health/ambulance.jpg", map: "" },
-      ],
-    },
-    { label: "Anganwadi / ICDS Centres", icon: "fas fa-baby-carriage", count: 18, places: [] },
-    { label: "Ayush Dispensary", icon: "fas fa-leaf", count: 1, places: [] },
-    { label: "Jan Aushadhi / Medical Stores", icon: "fas fa-pills", count: 4, places: [] },
-    { label: "Veterinary / Animal Health Centre", icon: "fas fa-paw", count: 1, places: [] },
-    { label: "Vaccination and Health Camps", icon: "fas fa-syringe", count: 6, places: [] },
-  ],
-};
-
-const fmt = (n) => Number(n || 0).toLocaleString("en-IN");
 const pct = (part, whole) => (whole ? Math.round((part / whole) * 100) : 0);
 const mapLink = (s) =>
   s.map ||
@@ -119,7 +31,12 @@ function SchoolImage({ src, alt, icon = "fas fa-school" }) {
     <>
       <i className={`${icon} sc__ph`} aria-hidden="true"></i>
       {src && !failed && (
-        <img src={src} alt={alt} loading="lazy" onError={() => setFailed(true)} />
+        <img
+          src={src}
+          alt={alt}
+          loading="lazy"
+          onError={() => setFailed(true)}
+        />
       )}
     </>
   );
@@ -319,6 +236,9 @@ button.am__item[aria-pressed="true"] { background: #fff; border-color: #800020; 
 @media (prefers-reduced-motion: reduce) {
   .am__overlay, .am { animation: none; }
 }
+
+/* modal number size fix */
+.am__stat strong span, .am__item b span { font: inherit; color: inherit; letter-spacing: inherit; }
 `;
 
 const TABS = [
@@ -328,7 +248,37 @@ const TABS = [
   { id: "institutions", label: "Other Institutions" },
 ];
 
-export default function AreaStats() {
+export default function AreaStats({ data }) {
+  const places = data?.places ?? [];
+  const groupsOf = (section) =>
+    (data?.groups ?? [])
+      .filter((g) => g.section === section)
+      .map((g) => ({
+        ...g,
+        places: places.filter(
+          (x) => x.section === section && x.group === g._id,
+        ),
+      }));
+  const pop = data?.population ?? {};
+  const AREA = {
+    population: {
+      male: 0,
+      female: 0,
+      sc: 0,
+      st: 0,
+      households: 0,
+      ...pop,
+      total: (pop.male || 0) + (pop.female || 0),
+    },
+    schools: places
+      .filter((x) => x.section === "school")
+      .map((x) => ({ ...x, type: x.group })),
+    institutions: groupsOf("institution"),
+  };
+  const HEALTH = {
+    stats: data?.healthStats ?? [],
+    facilities: groupsOf("health"),
+  };
   const [tab, setTab] = useState(null); // null = modal closed
   const [inst, setInst] = useState(0); // selected institution type
   const [hf, setHf] = useState(0); // selected health facility type
@@ -362,335 +312,506 @@ export default function AreaStats() {
   const others = Math.max(p.total - p.sc - p.st, 0);
   const schoolCount = AREA.schools.length;
   const healthCount = HEALTH.facilities.reduce((s, x) => s + instCount(x), 0);
-  const activeInst = AREA.institutions[inst] ?? AREA.institutions[0];
-  const activeHf = HEALTH.facilities[hf] ?? HEALTH.facilities[0];
+  const activeInst = AREA.institutions[inst] ?? AREA.institutions[0] ?? {};
+  const activeHf = HEALTH.facilities[hf] ?? HEALTH.facilities[0] ?? {};
   const totalStudents = AREA.schools.reduce((s, x) => s + (x.students || 0), 0);
   const totalTeachers = AREA.schools.reduce((s, x) => s + (x.teachers || 0), 0);
 
   return (
     <>
-    <section className="ar" aria-labelledby="area-title">
-      <style dangerouslySetInnerHTML={{ __html: css }} />
-      <div className="ar__inner">
-        <div className="ar__head">
-          <h2 id="area-title" className="ar__title">
-            Our <span>Area</span> at a glance
-          </h2>
-          <p className="ar__sub">
-            Select a card to see the full population and education details of
-            our Gram Panchayat.
-          </p>
-        </div>
+      <section className="ar" aria-labelledby="area-title">
+        <style dangerouslySetInnerHTML={{ __html: css }} />
+        <div className="ar__inner">
+          <div className="ar__head">
+            <h2 id="area-title" className="ar__title">
+              Our <span>Area</span> at a glance
+            </h2>
+            <p className="ar__sub">
+              Select a card to see the full population and education details of
+              our Gram Panchayat.
+            </p>
+          </div>
 
-        <div className="ar__cards">
-          <button type="button" className="ar__card" onClick={() => open("population")}>
-            <span className="ar__icon" aria-hidden="true">
-              <i className="fas fa-users"></i>
-            </span>
-            <span>
-              <span className="ar__num"><Count value={p.total} /></span>
-              <span className="ar__label">Total population</span>
-              <span className="ar__more">
-                View details <i className="fas fa-arrow-right" aria-hidden="true"></i>
+          <div className="ar__cards">
+            <button
+              type="button"
+              className="ar__card"
+              onClick={() => open("population")}
+            >
+              <span className="ar__icon" aria-hidden="true">
+                <i className="fas fa-users"></i>
               </span>
-            </span>
-          </button>
-
-          <button type="button" className="ar__card ar__card--blue" onClick={() => open("schools")}>
-            <span className="ar__icon" aria-hidden="true">
-              <i className="fas fa-school"></i>
-            </span>
-            <span>
-              <span className="ar__num"><Count value={schoolCount} /></span>
-              <span className="ar__label">Schools</span>
-              <span className="ar__more">
-                View details <i className="fas fa-arrow-right" aria-hidden="true"></i>
+              <span>
+                <span className="ar__num">
+                  <Count value={p.total} />
+                </span>
+                <span className="ar__label">Total population</span>
+                <span className="ar__more">
+                  View details{" "}
+                  <i className="fas fa-arrow-right" aria-hidden="true"></i>
+                </span>
               </span>
-            </span>
-          </button>
+            </button>
 
-          <button type="button" className="ar__card ar__card--green" onClick={() => open("health")}>
-            <span className="ar__icon" aria-hidden="true">
-              <i className="fas fa-heartbeat"></i>
-            </span>
-            <span>
-              <span className="ar__num"><Count value={healthCount} /></span>
-              <span className="ar__label">Health facilities</span>
-              <span className="ar__more">
-                View details <i className="fas fa-arrow-right" aria-hidden="true"></i>
+            <button
+              type="button"
+              className="ar__card ar__card--blue"
+              onClick={() => open("schools")}
+            >
+              <span className="ar__icon" aria-hidden="true">
+                <i className="fas fa-school"></i>
               </span>
-            </span>
-          </button>
-        </div>
-      </div>
+              <span>
+                <span className="ar__num">
+                  <Count value={schoolCount} />
+                </span>
+                <span className="ar__label">Schools</span>
+                <span className="ar__more">
+                  View details{" "}
+                  <i className="fas fa-arrow-right" aria-hidden="true"></i>
+                </span>
+              </span>
+            </button>
 
-      {tab && (
-        <div
-          className="am__overlay"
-          onMouseDown={(e) => e.target === e.currentTarget && close()}
-        >
-          <div className="am" role="dialog" aria-modal="true" aria-labelledby="area-modal-title">
-            <div className="am__top">
-              <h3 id="area-modal-title" className="am__h">
-                Area <span>Details</span>
-              </h3>
-              <button ref={closeRef} type="button" className="am__close" onClick={close} aria-label="Close">
-                <i className="fas fa-times" aria-hidden="true"></i>
-              </button>
-            </div>
-
-            <div className="am__tabs" role="tablist">
-              {TABS.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  role="tab"
-                  className="am__tab"
-                  aria-selected={tab === t.id}
-                  onClick={() => setTab(t.id)}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="am__body" role="tabpanel">
-              {tab === "population" && (
-                <>
-                  <div className="am__grid">
-                    <div className="am__stat">
-                      <strong><Count value={p.total} /></strong>
-                      <span>Total population</span>
-                    </div>
-                    <div className="am__stat">
-                      <strong><Count value={p.male} /></strong>
-                      <span>Male</span>
-                      <small>{pct(p.male, p.total)}%</small>
-                    </div>
-                    <div className="am__stat">
-                      <strong><Count value={p.female} /></strong>
-                      <span>Female</span>
-                      <small>{pct(p.female, p.total)}%</small>
-                    </div>
-                    <div className="am__stat">
-                      <strong><Count value={p.sc} /></strong>
-                      <span>SC population</span>
-                      <small>{pct(p.sc, p.total)}%</small>
-                    </div>
-                    <div className="am__stat">
-                      <strong><Count value={p.st} /></strong>
-                      <span>ST population</span>
-                      <small>{pct(p.st, p.total)}%</small>
-                    </div>
-                    <div className="am__stat">
-                      <strong><Count value={p.households} /></strong>
-                      <span>Households</span>
-                    </div>
-                  </div>
-
-                  <h4 className="am__sub">Community composition</h4>
-                  <div className="am__bar" role="img" aria-label={`SC ${pct(p.sc, p.total)} percent, ST ${pct(p.st, p.total)} percent, Others ${pct(others, p.total)} percent`}>
-                    <i style={{ width: `${pct(p.sc, p.total)}%`, background: "#e65100" }}></i>
-                    <i style={{ width: `${pct(p.st, p.total)}%`, background: "#800020" }}></i>
-                    <i style={{ width: `${pct(others, p.total)}%`, background: "#800020" }}></i>
-                  </div>
-                  <div className="am__legend">
-                    <span><i className="am__dot" style={{ background: "#e65100" }}></i>SC <b><Count value={p.sc} /></b></span>
-                    <span><i className="am__dot" style={{ background: "#800020" }}></i>ST <b><Count value={p.st} /></b></span>
-                    <span><i className="am__dot" style={{ background: "#800020" }}></i>Others <b><Count value={others} /></b></span>
-                    {p.literacy && <span>Literacy rate <b><Count value={p.literacy} /></b></span>}
-                  </div>
-                </>
-              )}
-
-              {tab === "schools" && (
-                <>
-                  <div className="am__grid" style={{ marginBottom: 18 }}>
-                    <div className="am__stat">
-                      <strong><Count value={schoolCount} /></strong>
-                      <span>Schools</span>
-                    </div>
-                    <div className="am__stat">
-                      <strong><Count value={totalStudents} /></strong>
-                      <span>Students</span>
-                    </div>
-                    <div className="am__stat">
-                      <strong><Count value={totalTeachers} /></strong>
-                      <span>Teachers</span>
-                    </div>
-                  </div>
-
-                  <div className="sc__grid">
-                    {AREA.schools.map((s, i) => (
-                      <article key={`${s.name}-${i}`} className="sc">
-                        <div className="sc__media">
-                          <SchoolImage src={s.image} alt={s.name} />
-                          <span className="sc__no">{i + 1}</span>
-                          {s.type && <span className="sc__badge">{s.type}</span>}
-                        </div>
-                        <div className="sc__body">
-                          <h5 className="sc__name">{s.name}</h5>
-                          {s.location && (
-                            <p className="sc__loc">
-                              <i className="fas fa-map-marker-alt" aria-hidden="true"></i>
-                              {s.location}
-                            </p>
-                          )}
-                          <div className="sc__foot">
-                            <span className="sc__meta">
-                              <span><b><Count value={s.students} /></b> students</span>
-                              <span><b><Count value={s.teachers} /></b> teachers</span>
-                            </span>
-                            {(s.location || s.map) && (
-                              <a className="sc__map" href={mapLink(s)} target="_blank" rel="noopener noreferrer">
-                                <i className="fas fa-directions" aria-hidden="true"></i>
-                                View on map
-                              </a>
-                            )}
-                          </div>
-                        </div>
-                      </article>
-                    ))}
-                  </div>
-                </>
-              )}
-
-              {tab === "health" && (
-                <>
-                  <div className="am__grid" style={{ marginBottom: 18 }}>
-                    {HEALTH.stats.map((s) => (
-                      <div className="am__stat" key={s.label}>
-                        <strong><Count value={s.value} /></strong>
-                        <span>{s.label}</span>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="am__inst">
-                    {HEALTH.facilities.map((x, i) => (
-                      <button
-                        key={x.label}
-                        type="button"
-                        className="am__item"
-                        aria-pressed={hf === i}
-                        onClick={() => setHf(i)}
-                      >
-                        <i className={x.icon} aria-hidden="true"></i>
-                        <div>
-                          <b><Count value={instCount(x)} /></b>
-                          <span>{x.label}</span>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-
-                  <h4 className="am__sub">{activeHf.label}</h4>
-                  {activeHf.places?.length ? (
-                    <div className="sc__grid">
-                      {activeHf.places.map((s, i) => (
-                        <article key={`${s.name}-${i}`} className="sc">
-                          <div className="sc__media">
-                            <SchoolImage src={s.image} alt={s.name} icon={activeHf.icon} />
-                            <span className="sc__no">{i + 1}</span>
-                          </div>
-                          <div className="sc__body">
-                            <h5 className="sc__name">{s.name}</h5>
-                            {s.location && (
-                              <p className="sc__loc">
-                                <i className="fas fa-map-marker-alt" aria-hidden="true"></i>
-                                {s.location}
-                              </p>
-                            )}
-                            {s.hours && (
-                              <p className="sc__loc">
-                                <i className="fas fa-clock" aria-hidden="true"></i>
-                                {s.hours}
-                              </p>
-                            )}
-                            {s.phone && (
-                              <p className="sc__loc">
-                                <i className="fas fa-phone-alt" aria-hidden="true"></i>
-                                {s.phone}
-                              </p>
-                            )}
-                            {(s.location || s.map) && (
-                              <div className="sc__foot">
-                                <a className="sc__map" href={mapLink(s)} target="_blank" rel="noopener noreferrer">
-                                  <i className="fas fa-directions" aria-hidden="true"></i>
-                                  View on map
-                                </a>
-                              </div>
-                            )}
-                          </div>
-                        </article>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="am__empty">Locations and photos will be added soon.</p>
-                  )}
-                </>
-              )}
-
-              {tab === "institutions" && (
-                <>
-                  <div className="am__inst">
-                    {AREA.institutions.map((x, i) => (
-                      <button
-                        key={x.label}
-                        type="button"
-                        className="am__item"
-                        aria-pressed={inst === i}
-                        onClick={() => setInst(i)}
-                      >
-                        <i className={x.icon} aria-hidden="true"></i>
-                        <div>
-                          <b><Count value={instCount(x)} /></b>
-                          <span>{x.label}</span>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-
-                  <h4 className="am__sub">{activeInst.label}</h4>
-                  {activeInst.places?.length ? (
-                    <div className="sc__grid">
-                      {activeInst.places.map((s, i) => (
-                        <article key={`${s.name}-${i}`} className="sc">
-                          <div className="sc__media">
-                            <SchoolImage src={s.image} alt={s.name} icon={activeInst.icon} />
-                            <span className="sc__no">{i + 1}</span>
-                          </div>
-                          <div className="sc__body">
-                            <h5 className="sc__name">{s.name}</h5>
-                            {s.location && (
-                              <p className="sc__loc">
-                                <i className="fas fa-map-marker-alt" aria-hidden="true"></i>
-                                {s.location}
-                              </p>
-                            )}
-                            {(s.location || s.map) && (
-                              <div className="sc__foot">
-                                <a className="sc__map" href={mapLink(s)} target="_blank" rel="noopener noreferrer">
-                                  <i className="fas fa-directions" aria-hidden="true"></i>
-                                  View on map
-                                </a>
-                              </div>
-                            )}
-                          </div>
-                        </article>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="am__empty">Locations and photos will be added soon.</p>
-                  )}
-                </>
-              )}
-            </div>
+            <button
+              type="button"
+              className="ar__card ar__card--green"
+              onClick={() => open("health")}
+            >
+              <span className="ar__icon" aria-hidden="true">
+                <i className="fas fa-heartbeat"></i>
+              </span>
+              <span>
+                <span className="ar__num">
+                  <Count value={healthCount} />
+                </span>
+                <span className="ar__label">Health facilities</span>
+                <span className="ar__more">
+                  View details{" "}
+                  <i className="fas fa-arrow-right" aria-hidden="true"></i>
+                </span>
+              </span>
+            </button>
           </div>
         </div>
-      )}
-    </section>
-    
+
+        {tab && (
+          <div
+            className="am__overlay"
+            onMouseDown={(e) => e.target === e.currentTarget && close()}
+          >
+            <div
+              className="am"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="area-modal-title"
+            >
+              <div className="am__top">
+                <h3 id="area-modal-title" className="am__h">
+                  Area <span>Details</span>
+                </h3>
+                <button
+                  ref={closeRef}
+                  type="button"
+                  className="am__close"
+                  onClick={close}
+                  aria-label="Close"
+                >
+                  <i className="fas fa-times" aria-hidden="true"></i>
+                </button>
+              </div>
+
+              <div className="am__tabs" role="tablist">
+                {TABS.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="tab"
+                    className="am__tab"
+                    aria-selected={tab === t.id}
+                    onClick={() => setTab(t.id)}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="am__body" role="tabpanel">
+                {tab === "population" && (
+                  <>
+                    <div className="am__grid">
+                      <div className="am__stat">
+                        <strong>
+                          <Count value={p.total} />
+                        </strong>
+                        <span>Total population</span>
+                      </div>
+                      <div className="am__stat">
+                        <strong>
+                          <Count value={p.male} />
+                        </strong>
+                        <span>Male</span>
+                        <small>{pct(p.male, p.total)}%</small>
+                      </div>
+                      <div className="am__stat">
+                        <strong>
+                          <Count value={p.female} />
+                        </strong>
+                        <span>Female</span>
+                        <small>{pct(p.female, p.total)}%</small>
+                      </div>
+                      <div className="am__stat">
+                        <strong>
+                          <Count value={p.sc} />
+                        </strong>
+                        <span>SC population</span>
+                        <small>{pct(p.sc, p.total)}%</small>
+                      </div>
+                      <div className="am__stat">
+                        <strong>
+                          <Count value={p.st} />
+                        </strong>
+                        <span>ST population</span>
+                        <small>{pct(p.st, p.total)}%</small>
+                      </div>
+                      <div className="am__stat">
+                        <strong>
+                          <Count value={p.households} />
+                        </strong>
+                        <span>Households</span>
+                      </div>
+                    </div>
+
+                    <h4 className="am__sub">Community composition</h4>
+                    <div
+                      className="am__bar"
+                      role="img"
+                      aria-label={`SC ${pct(p.sc, p.total)} percent, ST ${pct(p.st, p.total)} percent, Others ${pct(others, p.total)} percent`}
+                    >
+                      <i
+                        style={{
+                          width: `${pct(p.sc, p.total)}%`,
+                          background: "#e65100",
+                        }}
+                      ></i>
+                      <i
+                        style={{
+                          width: `${pct(p.st, p.total)}%`,
+                          background: "#800020",
+                        }}
+                      ></i>
+                      <i
+                        style={{
+                          width: `${pct(others, p.total)}%`,
+                          background: "#800020",
+                        }}
+                      ></i>
+                    </div>
+                    <div className="am__legend">
+                      <span>
+                        <i
+                          className="am__dot"
+                          style={{ background: "#e65100" }}
+                        ></i>
+                        SC{" "}
+                        <b>
+                          <Count value={p.sc} />
+                        </b>
+                      </span>
+                      <span>
+                        <i
+                          className="am__dot"
+                          style={{ background: "#800020" }}
+                        ></i>
+                        ST{" "}
+                        <b>
+                          <Count value={p.st} />
+                        </b>
+                      </span>
+                      <span>
+                        <i
+                          className="am__dot"
+                          style={{ background: "#800020" }}
+                        ></i>
+                        Others{" "}
+                        <b>
+                          <Count value={others} />
+                        </b>
+                      </span>
+                      {p.literacy && (
+                        <span>
+                          Literacy rate{" "}
+                          <b>
+                            <Count value={p.literacy} />
+                          </b>
+                        </span>
+                      )}
+                    </div>
+                  </>
+                )}
+
+                {tab === "schools" && (
+                  <>
+                    <div className="am__grid" style={{ marginBottom: 18 }}>
+                      <div className="am__stat">
+                        <strong>
+                          <Count value={schoolCount} />
+                        </strong>
+                        <span>Schools</span>
+                      </div>
+                      <div className="am__stat">
+                        <strong>
+                          <Count value={totalStudents} />
+                        </strong>
+                        <span>Students</span>
+                      </div>
+                      <div className="am__stat">
+                        <strong>
+                          <Count value={totalTeachers} />
+                        </strong>
+                        <span>Teachers</span>
+                      </div>
+                    </div>
+
+                    <div className="sc__grid">
+                      {AREA.schools.map((s, i) => (
+                        <article key={`${s.name}-${i}`} className="sc">
+                          <div className="sc__media">
+                            <SchoolImage src={s.image} alt={s.name} />
+                            <span className="sc__no">{i + 1}</span>
+                            {s.type && (
+                              <span className="sc__badge">{s.type}</span>
+                            )}
+                          </div>
+                          <div className="sc__body">
+                            <h5 className="sc__name">{s.name}</h5>
+                            {s.location && (
+                              <p className="sc__loc">
+                                <i
+                                  className="fas fa-map-marker-alt"
+                                  aria-hidden="true"
+                                ></i>
+                                {s.location}
+                              </p>
+                            )}
+                            <div className="sc__foot">
+                              <span className="sc__meta">
+                                <span>
+                                  <b>
+                                    <Count value={s.students} />
+                                  </b>{" "}
+                                  students
+                                </span>
+                                <span>
+                                  <b>
+                                    <Count value={s.teachers} />
+                                  </b>{" "}
+                                  teachers
+                                </span>
+                              </span>
+                              {(s.location || s.map) && (
+                                <a
+                                  className="sc__map"
+                                  href={mapLink(s)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                >
+                                  <i
+                                    className="fas fa-directions"
+                                    aria-hidden="true"
+                                  ></i>
+                                  View on map
+                                </a>
+                              )}
+                            </div>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  </>
+                )}
+
+                {tab === "health" && (
+                  <>
+                    <div className="am__grid" style={{ marginBottom: 18 }}>
+                      {HEALTH.stats.map((s) => (
+                        <div className="am__stat" key={s.label}>
+                          <strong>
+                            <Count value={s.value} />
+                          </strong>
+                          <span>{s.label}</span>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="am__inst">
+                      {HEALTH.facilities.map((x, i) => (
+                        <button
+                          key={x.label}
+                          type="button"
+                          className="am__item"
+                          aria-pressed={hf === i}
+                          onClick={() => setHf(i)}
+                        >
+                          <i className={x.icon} aria-hidden="true"></i>
+                          <div>
+                            <b>
+                              <Count value={instCount(x)} />
+                            </b>
+                            <span>{x.label}</span>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+
+                    <h4 className="am__sub">{activeHf.label}</h4>
+                    {activeHf.places?.length ? (
+                      <div className="sc__grid">
+                        {activeHf.places.map((s, i) => (
+                          <article key={`${s.name}-${i}`} className="sc">
+                            <div className="sc__media">
+                              <SchoolImage
+                                src={s.image}
+                                alt={s.name}
+                                icon={activeHf.icon}
+                              />
+                              <span className="sc__no">{i + 1}</span>
+                            </div>
+                            <div className="sc__body">
+                              <h5 className="sc__name">{s.name}</h5>
+                              {s.location && (
+                                <p className="sc__loc">
+                                  <i
+                                    className="fas fa-map-marker-alt"
+                                    aria-hidden="true"
+                                  ></i>
+                                  {s.location}
+                                </p>
+                              )}
+                              {s.hours && (
+                                <p className="sc__loc">
+                                  <i
+                                    className="fas fa-clock"
+                                    aria-hidden="true"
+                                  ></i>
+                                  {s.hours}
+                                </p>
+                              )}
+                              {s.phone && (
+                                <p className="sc__loc">
+                                  <i
+                                    className="fas fa-phone-alt"
+                                    aria-hidden="true"
+                                  ></i>
+                                  {s.phone}
+                                </p>
+                              )}
+                              {(s.location || s.map) && (
+                                <div className="sc__foot">
+                                  <a
+                                    className="sc__map"
+                                    href={mapLink(s)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                  >
+                                    <i
+                                      className="fas fa-directions"
+                                      aria-hidden="true"
+                                    ></i>
+                                    View on map
+                                  </a>
+                                </div>
+                              )}
+                            </div>
+                          </article>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="am__empty">
+                        Locations and photos will be added soon.
+                      </p>
+                    )}
+                  </>
+                )}
+
+                {tab === "institutions" && (
+                  <>
+                    <div className="am__inst">
+                      {AREA.institutions.map((x, i) => (
+                        <button
+                          key={x.label}
+                          type="button"
+                          className="am__item"
+                          aria-pressed={inst === i}
+                          onClick={() => setInst(i)}
+                        >
+                          <i className={x.icon} aria-hidden="true"></i>
+                          <div>
+                            <b>
+                              <Count value={instCount(x)} />
+                            </b>
+                            <span>{x.label}</span>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+
+                    <h4 className="am__sub">{activeInst.label}</h4>
+                    {activeInst.places?.length ? (
+                      <div className="sc__grid">
+                        {activeInst.places.map((s, i) => (
+                          <article key={`${s.name}-${i}`} className="sc">
+                            <div className="sc__media">
+                              <SchoolImage
+                                src={s.image}
+                                alt={s.name}
+                                icon={activeInst.icon}
+                              />
+                              <span className="sc__no">{i + 1}</span>
+                            </div>
+                            <div className="sc__body">
+                              <h5 className="sc__name">{s.name}</h5>
+                              {s.location && (
+                                <p className="sc__loc">
+                                  <i
+                                    className="fas fa-map-marker-alt"
+                                    aria-hidden="true"
+                                  ></i>
+                                  {s.location}
+                                </p>
+                              )}
+                              {(s.location || s.map) && (
+                                <div className="sc__foot">
+                                  <a
+                                    className="sc__map"
+                                    href={mapLink(s)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                  >
+                                    <i
+                                      className="fas fa-directions"
+                                      aria-hidden="true"
+                                    ></i>
+                                    View on map
+                                  </a>
+                                </div>
+                              )}
+                            </div>
+                          </article>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="am__empty">
+                        Locations and photos will be added soon.
+                      </p>
+                    )}
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </section>
     </>
   );
 }

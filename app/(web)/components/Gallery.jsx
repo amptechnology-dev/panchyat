@@ -5,15 +5,27 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { useInView } from "react-intersection-observer";
 
-const Gallery = ({ data = [], loadButton = false }) => {
+const Gallery = ({ data: allData = [], loadButton = false }) => {
+  const [category, setCategory] = useState("All");
+  const categories = [...new Set(allData.map((i) => i.category))];
+  const data =
+    category === "All"
+      ? allData
+      : allData.filter((i) => i.category === category);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
     function onKey(e) {
       if (e.key === "Escape") setOpen(false);
-      if (e.key === "ArrowRight") setActiveIndex((current) => (data.length ? (current + 1) % data.length : current));
-      if (e.key === "ArrowLeft") setActiveIndex((current) => (data.length ? (current - 1 + data.length) % data.length : current));
+      if (e.key === "ArrowRight")
+        setActiveIndex((current) =>
+          data.length ? (current + 1) % data.length : current,
+        );
+      if (e.key === "ArrowLeft")
+        setActiveIndex((current) =>
+          data.length ? (current - 1 + data.length) % data.length : current,
+        );
     }
     if (open) window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -37,7 +49,8 @@ const Gallery = ({ data = [], loadButton = false }) => {
           <span className={styles.sectionKicker}>Visual Highlights</span>
           <h2 className={styles.sectionTitle}>Gallery</h2>
           <p className={styles.sectionSubtitle}>
-            A refined collection of photos arranged with stronger hierarchy, cleaner spacing, and a more premium browsing experience.
+            A refined collection of photos arranged with stronger hierarchy,
+            cleaner spacing, and a more premium browsing experience.
           </p>
           <div className={styles.sectionMeta}>
             <span>Curated moments</span>
@@ -55,9 +68,12 @@ const Gallery = ({ data = [], loadButton = false }) => {
         >
           <div className={styles.headerCopy}>
             <p className={styles.headerLabel}>Gallery overview</p>
-            <h3 className={styles.headerTitle}>A more polished presentation for your visual stories.</h3>
+            <h3 className={styles.headerTitle}>
+              A more polished presentation for your visual stories.
+            </h3>
             <p className={styles.headerText}>
-              Images now get breathing room, stronger contrast, and a layout that feels tailored instead of template-driven.
+              Images now get breathing room, stronger contrast, and a layout
+              that feels tailored instead of template-driven.
             </p>
           </div>
 
@@ -76,6 +92,19 @@ const Gallery = ({ data = [], loadButton = false }) => {
             </div>
           </div>
         </motion.div>
+
+        <div className="d-flex flex-wrap justify-content-center gap-2 mb-4">
+          {["All", ...categories].map((c) => (
+            <button
+              key={c}
+              type="button"
+              onClick={() => setCategory(c)}
+              className={`btn btn-sm rounded-pill ${category === c ? "btn-dark" : "btn-outline-dark"}`}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
 
         <motion.div
           className={styles.galleryShell}
@@ -109,11 +138,15 @@ const Gallery = ({ data = [], loadButton = false }) => {
                       />
                       <div className={styles.imageOverlay}>
                         <span className={styles.viewLabel}>Open</span>
-                        <span className={styles.imageTitle}>{item.text || `Gallery image ${idx + 1}`}</span>
+                        <span className={styles.imageTitle}>
+                          {item.text || `Gallery image ${idx + 1}`}
+                        </span>
                       </div>
                     </div>
                     <figcaption className={styles.figCaption}>
-                      <div className={styles.figTitle}>{item.text || `Gallery image ${idx + 1}`}</div>
+                      <div className={styles.figTitle}>
+                        {item.text || `Gallery image ${idx + 1}`}
+                      </div>
                       <div className={styles.figAction}>View details</div>
                     </figcaption>
                   </button>
@@ -124,17 +157,32 @@ const Gallery = ({ data = [], loadButton = false }) => {
 
           {loadButton && (
             <div className={styles.loadMoreWrap}>
-              <a href="/gallery" className={styles.loadMoreBtn}>Browse full gallery</a>
+              <a href="/gallery" className={styles.loadMoreBtn}>
+                Browse full gallery
+              </a>
             </div>
           )}
         </motion.div>
-
       </div>
 
       {open && (
-        <div className={styles.lightbox} role="dialog" aria-modal="true" onClick={closeLightbox}>
-          <div className={styles.lightboxInner} onClick={(e) => e.stopPropagation()}>
-            <button className={styles.lightboxClose} onClick={closeLightbox} aria-label="Close">✕</button>
+        <div
+          className={styles.lightbox}
+          role="dialog"
+          aria-modal="true"
+          onClick={closeLightbox}
+        >
+          <div
+            className={styles.lightboxInner}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              className={styles.lightboxClose}
+              onClick={closeLightbox}
+              aria-label="Close"
+            >
+              ✕
+            </button>
             <div className={styles.lightboxMedia}>
               {activeItem && (
                 <Image
@@ -149,7 +197,9 @@ const Gallery = ({ data = [], loadButton = false }) => {
             <div className={styles.lightboxFooter}>
               <div>
                 <p className={styles.lightboxKicker}>Gallery preview</p>
-                <h3 className={styles.lightboxTitle}>{activeItem?.text || "Image preview"}</h3>
+                <h3 className={styles.lightboxTitle}>
+                  {activeItem?.text || "Image preview"}
+                </h3>
               </div>
               <div className={styles.lightboxCounter}>
                 {data.length ? `${activeIndex + 1} / ${data.length}` : "0 / 0"}
@@ -158,14 +208,24 @@ const Gallery = ({ data = [], loadButton = false }) => {
             <div className={styles.lightboxNav}>
               <button
                 className={styles.navBtn}
-                onClick={() => setActiveIndex((current) => (data.length ? (current - 1 + data.length) % data.length : current))}
+                onClick={() =>
+                  setActiveIndex((current) =>
+                    data.length
+                      ? (current - 1 + data.length) % data.length
+                      : current,
+                  )
+                }
                 aria-label="Previous image"
               >
                 Prev
               </button>
               <button
                 className={styles.navBtn}
-                onClick={() => setActiveIndex((current) => (data.length ? (current + 1) % data.length : current))}
+                onClick={() =>
+                  setActiveIndex((current) =>
+                    data.length ? (current + 1) % data.length : current,
+                  )
+                }
                 aria-label="Next image"
               >
                 Next

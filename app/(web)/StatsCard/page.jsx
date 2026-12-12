@@ -11,173 +11,66 @@ const getHeaders = () => ({
   "office-id": process.env.OFFICE,
 });
 
-// Office data is fetched once and used by both counter and gallery
-async function getOfficeData() {
+async function getGalleryData() {
   try {
-    const res = await fetch(`${process.env.BACKLINK}/public/officeData`, {
+    const officeRes = await fetch(`${process.env.BACKLINK}/public/officeData`, {
       headers: getHeaders(),
       next: { revalidate: 1000 },
     });
-    if (!res.ok) return null;
-    const json = await res.json();
-    return json?.data ?? null;
-  } catch (error) {
-    console.error("[officeData] error:", error.message);
-    return null;
-  }
-}
-
-async function getCountData(office) {
-  try {
-    const isActive = office?.enabled_services?.includes("counter");
-    if (!isActive) return [];
-
-    const res = await fetch(`${process.env.BACKLINK}/public/counter`, {
-      headers: getHeaders(),
-      next: { revalidate: 60 },
-    });
-    if (!res.ok) {
-      console.error(`Failed to fetch counter data: ${res.statusText}`);
-      return [];
-    }
-
-    const payload = await res.json();
-    return Array.isArray(payload?.data?.counter) ? payload.data.counter : [];
-  } catch (error) {
-    console.error("Error:", error.message);
-    return [];
-  }
-}
-
-// Gallery: fetch /public/gallery only when the "gallery" service is enabled
-async function getGalleryData(office) {
-  try {
-    const isActive = office?.enabled_services?.includes("gallery");
-    if (!isActive) return [];
+    if (!officeRes.ok) return [];
+    const office = await officeRes.json();
+    if (!office?.data?.enabled_services?.includes("gallery")) return [];
 
     const res = await fetch(`${process.env.BACKLINK}/public/gallery`, {
       headers: getHeaders(),
       next: { revalidate: 60 },
     });
-    if (!res.ok) {
-      console.error(`Failed to fetch gallery data: ${res.statusText}`);
-      return [];
-    }
-
+    if (!res.ok) return [];
     const json = await res.json();
-    const d = json?.data;
-    return Array.isArray(d) ? d : Array.isArray(d?.data) ? d.data : [];
+    return Array.isArray(json?.data) ? json.data : [];
   } catch (error) {
     console.error("Gallery Error:", error.message);
     return [];
   }
 }
 
+async function getAreaData() {
+  try {
+    const res = await fetch(`${process.env.BACKLINK}/public/area`, {
+      headers: getHeaders(),
+      next: { revalidate: 60 },
+    });
+    return res.ok ? (await res.json())?.data : null;
+  } catch (error) {
+    console.error("[area]", error.message);
+    return null;
+  }
+}
+
 /* ---------- Helpers ---------- */
-// Full URL is used as-is, otherwise it is joined to the backend public URL
 const resolveSrc = (value) => {
-  if (typeof value !== "string" || !value.trim()) return "";
-  const v = value.trim();
+  if (!value) return "";
+  const v = value.trim().replace(/\\/g, "/");
   if (/^https?:\/\//i.test(v)) return v;
-  const back = (
+  const base = (
     process.env.NEXT_PUBLIC_BACKPUBLIC ||
     process.env.BACKLINK ||
     ""
   ).replace(/\/+$/, "");
-  return `${back}/${v.replace(/^public\//, "").replace(/^\/+/, "")}`;
+  return `${base}/${v.replace(/^\/+/, "").replace(/^public\//, "")}`;
 };
 
-// Finds the image value in a gallery item, whatever shape the API uses
-const pickImage = (item) => {
-  if (!item) return "";
-  if (typeof item === "string") return item;
-  const v =
-    item.image ??
-    item.photo ??
-    item.img ??
-    item.url ??
-    item.src ??
-    item.path ??
-    item.file ??
-    item.images?.[0] ??
-    item.photos?.[0];
-  if (typeof v === "string") return v;
-  if (v && typeof v === "object") {
-    return v.url || v.src || v.path || v.secure_url || "";
-  }
-  return "";
-};
-
-const getGalleryImage = (item) => resolveSrc(pickImage(item));
-
-// Groups gallery items by category. Each category = { name, cover, images[] }.
-// Handles both shapes: items that already hold an images array, or flat items with a category field.
 const buildCategories = (items) => {
   const map = new Map();
-  (Array.isArray(items) ? items : []).forEach((item) => {
-    const c = item?.category;
-    const name =
-      (typeof c === "string" ? c : c?.name) ||
-      item?.category_name ||
-      item?.title ||
-      item?.name ||
-      "Gallery";
-    const list = [item?.images, item?.photos, item?.gallery].find(Array.isArray);
-    const imgs = (list ? list.map(getGalleryImage) : [getGalleryImage(item)]).filter(Boolean);
-    const cover =
-      resolveSrc(pickImage(item?.cover ?? item?.main_image ?? item?.thumbnail)) || imgs[0] || "";
-    if (!cover) return;
-
-    const cat = map.get(name) || { name, cover, images: [] };
-    [cover, ...imgs].forEach((src) => {
-      if (!cat.images.includes(src)) cat.images.push(src);
-    });
-    map.set(name, cat);
+  items.forEach((item) => {
+    if (!item.image) return;
+    const name = item.category?.trim() || "Others";
+    const key = name.toLowerCase();
+    const src = resolveSrc(item.image);
+    if (!map.has(key)) map.set(key, { name, cover: src, images: [] });
+    map.get(key).images.push(src);
   });
   return [...map.values()];
-};
-
-// Local images from the Next.js /public folder (path starts with "/", no "public" in it).
-// Used whenever the gallery API gives no images. EDIT these to match your real file names.
-const LOCAL_GALLERY = [
-  "/gallery/1.jpg",
-  "/gallery/2.jpg",
-  "/gallery/3.jpg",
-  "/gallery/4.jpg",
-  "/gallery/5.jpg",
-  "/gallery/6.jpg",
-];
-
-// Demo categories: shown only when the gallery API returns no images.
-// Images are generated placeholders, so they always load. Delete this block once real data is in.
-const demoImg = (label, c1, c2) =>
-  "data:image/svg+xml;utf8," +
-  encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="560" viewBox="0 0 800 560">` +
-      `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">` +
-      `<stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/>` +
-      `</linearGradient></defs>` +
-      `<rect width="800" height="560" fill="url(#g)"/>` +
-      `<text x="400" y="300" font-family="Arial,sans-serif" font-size="46" font-weight="700" fill="#fff" text-anchor="middle">${label}</text>` +
-      `</svg>`
-  );
-
-const makeDemo = (name, c1, c2, count) => {
-  const images = Array.from({ length: count }, (_, i) => demoImg(`${name} ${i + 1}`, c1, c2));
-  return { name, cover: images[0], images };
-};
-const DEMO_CATEGORIES = [
-  makeDemo("Festivals", "#c58a57", "#f5d49c", 6),
-  makeDemo("Gram Sabha", "#c58a57", "#f5d49c", 5),
-  makeDemo("Health Camps", "#c58a57", "#f5d49c", 4),
-  makeDemo("Development Works", "#c58a57", "#f5d49c", 7),
-  makeDemo("Sports and Culture", "#c58a57", "#f5d49c", 5),
-  makeDemo("Schools", "#c58a57", "#f5d49c", 4),
-];
-
-const formatCount = (v) => {
-  const n = Number(v);
-  return Number.isFinite(n) ? `${n.toLocaleString("en-IN")}+` : String(v ?? "");
 };
 
 /* ============ STATS + GALLERY MOSAIC ============ */
@@ -371,52 +264,10 @@ const galleryCss = `
 `;
 
 export default async function StatsCard({ afterStats = null }) {
-  // Office data once, then everything else in parallel
-  const office = await getOfficeData();
-
-  const [data, galleryData] = await Promise.all([
-    getCountData(office),
-    getGalleryData(office),
-  ]);
-
-  const baseMetrics = Array.isArray(data) ? data.slice(0, 9) : [];
-
-  /* ---------- Gallery images (from API) ---------- */
-  const apiImages = (Array.isArray(galleryData) ? galleryData : [])
-    .map(getGalleryImage)
-    .filter(Boolean);
-
-  // API images first; if there are none, use the local /public images
-  const galleryImages = apiImages.length ? apiImages : LOCAL_GALLERY;
-
-  const categories = apiImages.length
-    ? buildCategories(galleryData)
-    : DEMO_CATEGORIES;
-
-  // DEBUG: prints in the terminal running `next dev`. Remove once images show up.
-  console.log("[gallery] services:", office?.enabled_services);
-  console.log("[gallery] first item:", galleryData?.[0]);
-  console.log("[gallery] first src:", galleryImages[0]);
-
-  /* ---------- Attach a gallery image to every counter tile ---------- */
-  // If there are fewer images than counters, images repeat from the start
-  const metrics = baseMetrics.map((m, i) => {
-    if (!galleryImages.length) return m;
-    const img = galleryImages[i % galleryImages.length];
-    return { ...m, image: img, src: img, img };
-  });
-
-  /* ---------- Moments strip (needs at least 6 items, doubled for a seamless loop) ---------- */
-  const stripBase = galleryImages.length
-    ? Array.from(
-        { length: Math.max(6, Math.min(galleryImages.length, 12)) },
-        (_, i) => galleryImages[i % galleryImages.length]
-      )
-    : [];
-
+  const categories = buildCategories(await getGalleryData());
+  const area = await getAreaData();
   return (
     <>
-      {/* ================= STATS + GALLERY MOSAIC ================= */}
       <section className="gw" aria-labelledby="stats-title">
         <style dangerouslySetInnerHTML={{ __html: galleryCss }} />
         <div className="gw__inner">
@@ -430,23 +281,6 @@ export default async function StatsCard({ afterStats = null }) {
               quick review by residents and officials.
             </p>
           </header>
-
-          {metrics.length > 0 && (
-            <div className="gw__mosaic">
-              {metrics.map((m, i) => (
-                <article key={`${m.text || m.label}-${i}`} className="gw__tile">
-                  {m.image && (
-                    <img className="gw__img" src={m.image} alt="" loading="lazy" />
-                  )}
-                  <span className="gw__idx">{String(i + 1).padStart(2, "0")}</span>
-                  <div className="gw__info">
-                    <strong className="gw__num">{formatCount(m.value)}</strong>
-                    <span className="gw__lbl">{m.text || m.label}</span>
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
 
           {categories.length > 0 && (
             <>
@@ -471,13 +305,8 @@ export default async function StatsCard({ afterStats = null }) {
         </div>
       </section>
 
-      {/* What we do (comes from Home as a prop) */}
       {afterStats}
-
-      {/* ================= POPULATION & SCHOOLS ================= */}
-      <AreaStats />
-
-      {/* ================= MEMBERS PREVIEW ================= */}
+      <AreaStats data={area} />
       <MembersPreview />
       <ServicesSection />
       <SchemesSection />

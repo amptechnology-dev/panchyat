@@ -24,6 +24,9 @@ import {
   FaPoll,
   FaUserTie,
   FaYoutube,
+  FaLandmark,
+  FaHardHat,
+  FaMapMarkedAlt,
 } from "react-icons/fa";
 import NavItem from "./dashboard/components/NavItems";
 
@@ -87,11 +90,7 @@ function Sidebar() {
               icon={FaHouseUser}
               text="Office Details"
             />
-            <NavItem
-              href="/dashboard/banner"
-              icon={FaDiceD6}
-              text="Banner"
-            />
+            <NavItem href="/dashboard/banner" icon={FaDiceD6} text="Banner" />
 
             {menu?.includes("about") && (
               <NavItem
@@ -105,6 +104,12 @@ function Sidebar() {
               href="/dashboard/founder"
               icon={FaUserTie}
               text="Founder"
+            />
+
+            <NavItem
+              href="/dashboard/minister"
+              icon={FaLandmark}
+              text="Ministers"
             />
 
             <NavItem
@@ -191,6 +196,18 @@ function Sidebar() {
                 text="Activities"
               />
             )}
+
+            <NavItem
+              href="/dashboard/development"
+              icon={FaHardHat}
+              text="Development"
+            />
+
+            <NavItem
+              href="/dashboard/area"
+              icon={FaMapMarkedAlt}
+              text="Area Stats"
+            />
 
             <NavItem
               href="/dashboard/contactus"
