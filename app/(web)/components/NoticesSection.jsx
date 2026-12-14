@@ -28,14 +28,6 @@ async function fetchList(path) {
   }
 }
 
-/* ---------- STATIC NEWS (apatoto) ---------- */
-const STATIC_NEWS = [
-  { title: "Gram Sabha held successfully with record participation from all wards", date: "2026-12-11" },
-  { title: "Free health camp organised at the Panchayat Community Hall", date: "2026-12-08" },
-  { title: "Tree plantation drive: 500 saplings planted across the village", date: "2026-12-03" },
-  { title: "Inauguration of the newly constructed village road and drainage project", date: "2026-11-27" },
-];
-
 /* ---------- HELPERS ---------- */
 const getRawDate = (item) => item?.start_date || item?.date || item?.createdAt;
 
@@ -71,7 +63,12 @@ const getFileUrl = (link) => {
 /* ---------- SMALL PIECES ---------- */
 function Lotus({ className }) {
   return (
-    <svg className={className} viewBox="0 0 120 100" aria-hidden="true" focusable="false">
+    <svg
+      className={className}
+      viewBox="0 0 120 100"
+      aria-hidden="true"
+      focusable="false"
+    >
       <g fill="currentColor">
         <path d="M60 8C46 28 46 56 60 78 74 56 74 28 60 8Z" />
         <path d="M34 22C26 42 32 64 52 80 56 58 50 36 34 22Z" />
@@ -85,8 +82,21 @@ function Lotus({ className }) {
 
 function Arrow() {
   return (
-    <svg className={styles.arrow} viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-      <path d="M2 8h11M9 3.5 13.5 8 9 12.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    <svg
+      className={styles.arrow}
+      viewBox="0 0 16 16"
+      width="14"
+      height="14"
+      aria-hidden="true"
+    >
+      <path
+        d="M2 8h11M9 3.5 13.5 8 9 12.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
@@ -193,15 +203,38 @@ const tabCss = `
 /* ---------- COMPONENT ---------- */
 export default async function NewsAndNotices() {
   const noticeData = await fetchList("/public/notice");
+  const news = noticeData.filter((n) => n.type === "news").slice(0, 4);
 
   const byType = (type, limit) =>
     noticeData.filter((n) => (n.type || "notice") === type).slice(0, limit);
 
   const tabs = [
-    { key: "notice", label: "Notice", list: byType("notice", 10), empty: "No notices right now.", scroll: true },
-    { key: "notification", label: "Notification", list: byType("notification", 5), empty: "No notifications right now." },
-    { key: "announcement", label: "Announcement", list: byType("announcement", 10), empty: "No announcements right now.", scroll: true },
-    { key: "tender", label: "Tender", list: byType("tender", 5), empty: "No tenders right now." },
+    {
+      key: "notice",
+      label: "Notice",
+      list: byType("notice", 10),
+      empty: "No notices right now.",
+      scroll: true,
+    },
+    {
+      key: "notification",
+      label: "Notification",
+      list: byType("notification", 5),
+      empty: "No notifications right now.",
+    },
+    {
+      key: "announcement",
+      label: "Announcement",
+      list: byType("announcement", 10),
+      empty: "No announcements right now.",
+      scroll: true,
+    },
+    {
+      key: "tender",
+      label: "Tender",
+      list: byType("tender", 5),
+      empty: "No tenders right now.",
+    },
   ];
 
   // Je tab e age data ache seta default open
@@ -229,7 +262,12 @@ export default async function NewsAndNotices() {
     return (
       <li key={getId(item, i)}>
         {fileUrl ? (
-          <a href={fileUrl} target="_blank" rel="noopener noreferrer" className={styles.noticeItem}>
+          <a
+            href={fileUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.noticeItem}
+          >
             {inner}
           </a>
         ) : (
@@ -254,7 +292,9 @@ export default async function NewsAndNotices() {
       >
         <div
           className="nt-marquee__track"
-          style={{ "--nt-dur": `${tab.list.length * SCROLL_SECONDS_PER_ITEM}s` }}
+          style={{
+            "--nt-dur": `${tab.list.length * SCROLL_SECONDS_PER_ITEM}s`,
+          }}
         >
           <ul className={styles.noticeList}>
             {tab.list.length ? (
@@ -291,10 +331,27 @@ export default async function NewsAndNotices() {
           </div>
 
           <div className={styles.newsList}>
-            {STATIC_NEWS.map((item, i) => {
+            {!news.length && (
+              <p className={styles.emptyState}>No news right now.</p>
+            )}
+            {news.map((item, i) => {
               const { day, month, year } = getDateParts(item);
+              const fileUrl = getFileUrl(item.link);
+              const Card = fileUrl ? "a" : Link;
+              const props = fileUrl
+                ? {
+                    href: fileUrl,
+                    target: "_blank",
+                    rel: "noopener noreferrer",
+                  }
+                : { href: NEWS_ROUTE };
+
               return (
-                <Link key={i} href={NEWS_ROUTE} className={styles.newsCard}>
+                <Card
+                  key={getId(item, i)}
+                  {...props}
+                  className={styles.newsCard}
+                >
                   <div className={styles.newsDate}>
                     <b>{day}</b>
                     <small>
@@ -309,7 +366,7 @@ export default async function NewsAndNotices() {
                     </span>
                   </div>
                   <Lotus className={styles.lotus} />
-                </Link>
+                </Card>
               );
             })}
           </div>
@@ -342,10 +399,16 @@ export default async function NewsAndNotices() {
 
             <div className={`${styles.tabList} nt-tablist`}>
               {tabs.map((tab) => (
-                <label key={tab.key} htmlFor={`nt-${tab.key}`} className={styles.tab}>
+                <label
+                  key={tab.key}
+                  htmlFor={`nt-${tab.key}`}
+                  className={styles.tab}
+                >
                   {tab.label}
                   {tab.list.some(isNew) && (
-                    <span className="nt-new" aria-label="has new items">New</span>
+                    <span className="nt-new" aria-label="has new items">
+                      New
+                    </span>
                   )}
                 </label>
               ))}
@@ -356,14 +419,17 @@ export default async function NewsAndNotices() {
                 tab.scroll ? (
                   renderScrollPanel(tab)
                 ) : (
-                  <ul key={tab.key} className={`${styles.noticeList} nt-panel nt-panel--${tab.key}`}>
+                  <ul
+                    key={tab.key}
+                    className={`${styles.noticeList} nt-panel nt-panel--${tab.key}`}
+                  >
                     {tab.list.length ? (
                       tab.list.map(renderNotice)
                     ) : (
                       <li className={styles.emptyState}>{tab.empty}</li>
                     )}
                   </ul>
-                )
+                ),
               )}
             </div>
           </div>

@@ -63,7 +63,7 @@ function HomeContent() {
       <Notice />
       <StatsCard afterStats={<WhatWeDo />} />
       <ChairmanDesk section="contact" />
-      <Notifications />
+      {/* <Notifications /> */}
       <Ads />
       <ServiceGrid />
       <Team />

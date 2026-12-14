@@ -263,9 +263,39 @@ const galleryCss = `
 }
 `;
 
+async function getSchemeData() {
+  try {
+    const res = await fetch(`${process.env.BACKLINK}/public/scheme`, {
+      headers: getHeaders(),
+      next: { revalidate: 60 },
+    });
+    return res.ok ? ((await res.json())?.data ?? []) : [];
+  } catch (error) {
+    console.error("[scheme]", error.message);
+    return [];
+  }
+}
+
 export default async function StatsCard({ afterStats = null }) {
+  async function getServiceData() {
+    try {
+      const res = await fetch(
+        `${process.env.BACKLINK}/public/panchayat_service`,
+        {
+          headers: getHeaders(),
+          next: { revalidate: 60 },
+        },
+      );
+      return res.ok ? ((await res.json())?.data ?? []) : [];
+    } catch (error) {
+      console.error("[panchayat_service]", error.message);
+      return [];
+    }
+  }
   const categories = buildCategories(await getGalleryData());
   const area = await getAreaData();
+  const services = await getServiceData();
+  const schemes = await getSchemeData();
   return (
     <>
       <section className="gw" aria-labelledby="stats-title">
@@ -308,8 +338,8 @@ export default async function StatsCard({ afterStats = null }) {
       {afterStats}
       <AreaStats data={area} />
       <MembersPreview />
-      <ServicesSection />
-      <SchemesSection />
+      <ServicesSection services={services} />
+      <SchemesSection schemes={schemes} />
     </>
   );
 }

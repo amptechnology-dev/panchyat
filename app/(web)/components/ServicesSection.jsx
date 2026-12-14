@@ -3,73 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 
-// ===== SERVICES: EDIT THESE =====
-// image: photos are in the  public/  folder; write the path as "/file name.ext".
-// icon: any Font Awesome class. phone / timing / tag are optional.
-const SERVICES = [
-  {
-    title: "Ambulance Service",
-    icon: "fas fa-ambulance",
-    image: "/ambulance service.avif",
-    desc: "Emergency patient transport to the nearest hospital or health centre.",
-    timing: "24 x 7",
-    phone: "+91 98765 43210",
-    tag: "Emergency",
-  },
-  {
-    title: "Water Tank & Supply",
-    icon: "fas fa-tint",
-    image: "/water tank.jpg",
-    desc: "Overhead tank and pipeline drinking water supply to all Gram Sansads.",
-    timing: "6:00 AM - 8:00 AM, 5:00 PM - 7:00 PM",
-    phone: "+91 98765 43211",
-  },
-  {
-    title: "Street Lighting",
-    icon: "fas fa-lightbulb",
-    image: "/street light.jpg",
-    desc: "Report a faulty street light and get it repaired by the panchayat.",
-    timing: "Complaints: Mon to Sat",
-    phone: "+91 98765 43212",
-  },
-  {
-    title: "Garbage Collection",
-    icon: "fas fa-trash-alt",
-    image: "/garbage collection.jpg",
-    desc: "Door-to-door waste collection and village cleanliness drives.",
-    timing: "Every morning, 7:00 AM",
-  },
-  {
-    title: "Drainage & Sanitation",
-    icon: "fas fa-water",
-    image: "/drainage.jpg",
-    desc: "Drain cleaning, toilet maintenance and sanitation support.",
-    timing: "Mon to Sat",
-    phone: "+91 98765 43213",
-  },
-  {
-    title: "Community Hall",
-    icon: "fas fa-landmark",
-    image: "/community hall.avif",
-    desc: "Book the community hall for weddings, meetings and local events.",
-    timing: "Apply at the Panchayat office",
-  },
-  {
-    title: "Cremation Ground",
-    icon: "fas fa-dove",
-    image: "/creamtion ground.webp",
-    desc: "Maintained cremation and burial ground facilities for the village.",
-    timing: "Open all day",
-    phone: "+91 98765 43214",
-  },
-  {
-    title: "Health Sub-centre",
-    icon: "fas fa-clinic-medical",
-    image: "/healthsub.avif",
-    desc: "Primary healthcare, vaccination camps and mother-and-child care.",
-    timing: "10:00 AM - 4:00 PM",
-  },
-];
+
 
 const AUTOPLAY_MS = 5000;
 const GAP = 18;
@@ -389,7 +323,7 @@ function ServiceViewer({ items, start, onClose }) {
   );
 }
 
-export default function ServicesSection() {
+export default function ServicesSection({ services: SERVICES = [] }) {
   const trackRef = useRef(null);
   const pausedRef = useRef(false);
   const [active, setActive] = useState(0);
@@ -428,6 +362,8 @@ export default function ServicesSection() {
     }, AUTOPLAY_MS);
     return () => clearInterval(id);
   }, [go, zoom]);
+
+  if (!SERVICES.length) return null;
 
   return (
     <>

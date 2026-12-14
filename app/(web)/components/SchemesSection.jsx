@@ -2,20 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-
-// ===== EDIT THESE (all values are placeholders) =====
-const DATA = {
-  // image: put your photos in  public/images/schemes/  and use the paths below.
-  schemes: [
-    { name: "MGNREGA", icon: "fas fa-hard-hat", image: "/MNREGA.jpg", desc: "100 days of guaranteed wage employment to rural households.", who: "Rural job-card holders", status: "Open" },
-    { name: "Pradhan Mantri Awas Yojana", icon: "fas fa-home", image: "/Awas.jpg", desc: "Financial help to build a pucca house for eligible families.", who: "Houseless / kutcha-house families", status: "Open" },
-    { name: "Swasthya Sathi", icon: "fas fa-heartbeat", image: "/images/schemes/swasthya-sathi.jpg", desc: "Cashless health cover for hospital treatment.", who: "All eligible families", status: "Open" },
-    { name: "Kanyashree", icon: "fas fa-graduation-cap", image: "/images/schemes/kanyashree.jpg", desc: "Education support for girl students.", who: "Girl students, class 8 and above", status: "Open" },
-    { name: "Annapurna Bhandar", icon: "fas fa-hand-holding-usd", image: "/annapurna.avif", desc: "Monthly income support for women heads of family.", who: "Women aged 25 to 60", status: "Open" },
-    { name: "Krishak Bandhu", icon: "fas fa-seedling", image: "/krishak.jpg", desc: "Support and insurance for farmers.", who: "Registered farmers", status: "Closed" },
-  ],
-};
-
 const AUTOPLAY_MS = 5000;
 const GAP = 18;
 
@@ -155,7 +141,8 @@ const css = `
 }
 `;
 
-export default function SchemesSection() {
+export default function SchemesSection({ schemes = [] }) {
+  const DATA = { schemes };
   const trackRef = useRef(null);
   const pausedRef = useRef(false);
   const [active, setActive] = useState(0);
@@ -170,13 +157,14 @@ export default function SchemesSection() {
       const track = trackRef.current;
       if (!track) return;
       const step = getStep();
-      const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+      const atEnd =
+        track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
       const atStart = track.scrollLeft <= 4;
       if (dir > 0 && atEnd) track.scrollTo({ left: 0 });
       else if (dir < 0 && atStart) track.scrollTo({ left: track.scrollWidth });
       else track.scrollBy({ left: step * dir });
     },
-    [getStep]
+    [getStep],
   );
 
   const goTo = (i) => {
@@ -197,7 +185,7 @@ export default function SchemesSection() {
     }, AUTOPLAY_MS);
     return () => clearInterval(id);
   }, [go]);
-
+  if (!schemes.length) return null;
   return (
     <>
       <section className="sd" aria-labelledby="schemes-title">
@@ -207,7 +195,8 @@ export default function SchemesSection() {
             PROJECT AND SCHEMES
           </h2>
           <p className="sd__sub">
-            Government schemes you can apply for, and who each scheme is meant for.
+            Government schemes you can apply for, and who each scheme is meant
+            for.
           </p>
 
           <div className="sd__panel">
@@ -218,15 +207,26 @@ export default function SchemesSection() {
               onTouchStart={() => (pausedRef.current = true)}
               onTouchEnd={() => (pausedRef.current = false)}
             >
-              <button type="button" className="sd__arrow sd__arrow--prev" onClick={() => go(-1)} aria-label="Previous scheme">
+              <button
+                type="button"
+                className="sd__arrow sd__arrow--prev"
+                onClick={() => go(-1)}
+                aria-label="Previous scheme"
+              >
                 <i className="fas fa-chevron-left" aria-hidden="true"></i>
               </button>
 
               <div className="sd__strack" ref={trackRef} onScroll={onScroll}>
                 {DATA.schemes.map((s) => (
                   <article key={s.name} className="sd__scard">
-                    <div className="sd__sbg" style={{ backgroundImage: `url(${s.image})` }} aria-hidden="true" />
-                    <span className="sd__badge" data-s={s.status}>{s.status}</span>
+                    <div
+                      className="sd__sbg"
+                      style={{ backgroundImage: `url(${s.image})` }}
+                      aria-hidden="true"
+                    />
+                    <span className="sd__badge" data-s={s.status}>
+                      {s.status}
+                    </span>
                     <span className="sd__sicon" aria-hidden="true">
                       <i className={s.icon}></i>
                     </span>
@@ -237,7 +237,12 @@ export default function SchemesSection() {
                 ))}
               </div>
 
-              <button type="button" className="sd__arrow sd__arrow--next" onClick={() => go(1)} aria-label="Next scheme">
+              <button
+                type="button"
+                className="sd__arrow sd__arrow--next"
+                onClick={() => go(1)}
+                aria-label="Next scheme"
+              >
                 <i className="fas fa-chevron-right" aria-hidden="true"></i>
               </button>
             </div>
@@ -256,7 +261,6 @@ export default function SchemesSection() {
           </div>
         </div>
       </section>
-      
     </>
   );
 }

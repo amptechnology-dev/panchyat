@@ -27,6 +27,8 @@ import {
   FaLandmark,
   FaHardHat,
   FaMapMarkedAlt,
+  FaConciergeBell,
+  FaProjectDiagram,
 } from "react-icons/fa";
 import NavItem from "./dashboard/components/NavItems";
 
@@ -207,6 +209,18 @@ function Sidebar() {
               href="/dashboard/area"
               icon={FaMapMarkedAlt}
               text="Area Stats"
+            />
+
+            <NavItem
+              href="/dashboard/panchayat-services"
+              icon={FaConciergeBell}
+              text="Panchayat Services"
+            />
+
+            <NavItem
+              href="/dashboard/schemes"
+              icon={FaProjectDiagram}
+              text="Schemes"
             />
 
             <NavItem
